@@ -61,7 +61,8 @@ const shadeRim = (rgb, u, v, amount = 0.28) => {
 
 // Atlas da pintura das máscaras: 4 × 2 ladrilhos de TILE px, um por máscara, e o último branco
 // (as peças coladas apontam para ele e ficam só com a cor dos vértices)
-const TILE = 256;
+// 128: as máscaras ocupam poucos pixels na tela; 256 custava ~4x mais pintando na thread principal
+const TILE = 128;
 const ATLAS = { cols: 4, rows: 2 };
 const TILES = { tengu: 0, kitsune: 1, oni: 2, okame: 3, hyottoko: 4 };
 const WHITE_TILE = 7;
@@ -105,7 +106,7 @@ function assembleMask(pieces) {
 }
 
 // A textura do atlas, pintada pelas funções de cor de cada máscara (em cache). Sem imagem para
-// baixar: os pixels são calculados aqui, ~1 MB de memória de GPU
+// baixar: os pixels são calculados aqui, ~256 KB de memória de GPU
 let atlas = null;
 export function maskTexture() {
   if (atlas) return atlas;

@@ -3110,14 +3110,18 @@ html.has-grade .washi::after { display: none; }
 /* Sem GPU (o navegador desenha na CPU, ver lib/webgl): a composição da página também é na CPU, e
    desfoque de fundo e camadas misturadas em tela cheia custam a cada quadro da rolagem. Saem: a
    barra fica com fundo quase opaco no lugar do vidro e o washi fica só com a vinheta */
-html.no-gpu * {
+html.no-gpu *,
+html.q-low * {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-html.no-gpu nav {
+html.no-gpu nav,
+html.q-low nav {
   background: color-mix(in srgb, var(--bg-color) 92%, transparent);
 }
-html.no-gpu .washi {
+/* Mesma coisa na placa fraca (qualidade mínima): o desfoque é refeito a cada quadro da cena */
+html.no-gpu .washi,
+html.q-low .washi {
   background-image: none;
   mix-blend-mode: normal;
 }

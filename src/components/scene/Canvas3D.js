@@ -16,8 +16,11 @@ import { trackPointer } from '../../lib/pointer';
 import { retroDpr } from '../../lib/retro';
 import PhotoShot from './PhotoShot';
 
-// FPS abaixo de 45 durante a amostra (~2,5s) rebaixa a qualidade
-const FPS_BOUNDS = () => [45, 1000];
+// FPS abaixo de 45 durante a amostra (~2,5s) rebaixa a qualidade; perto da taxa da tela, sobe a
+// resolução de volta (só usada no mínimo, ver gpuScale)
+const FPS_BOUNDS = (refresh) => [45, Math.max(50, refresh - 4)];
+// GPU fraca já no mínimo e ainda abaixo de 45 fps: a resolução desce em degraus até este piso
+const GPU_SCALE = { min: 0.7, step: 0.1 };
 // Só mede depois que a cena assentou: no começo a compilação de shaders e o download
 // dos chunks derrubam o FPS e rebaixariam a qualidade (sumindo o bloom) sem motivo
 const MONITOR_WARMUP_MS = 4000;
@@ -39,6 +42,12 @@ export default function Canvas3D() {
   // 花火: durante o festival a cena desenha sempre (os fogos não podem engasgar)
   const festival = useJourney((s) => s.festival);
   const [liteDpr, setLiteDpr] = useState(LITE_DPR.start);
+  const [gpuScale, setGpuScale] = useState(1);
+  const onDecline = useCallback(() => {
+    if (journeyStore.getState().quality !== 'low') journeyStore.getState().downgradeQuality();
+    else setGpuScale((s) => Math.max(GPU_SCALE.min, +(s - GPU_SCALE.step).toFixed(2)));
+  }, []);
+  const onIncline = useCallback(() => setGpuScale((s) => Math.min(1, +(s + GPU_SCALE.step).toFixed(2))), []);
   const [hidden, setHidden] = useState(false);
   const [warmedUp, setWarmedUp] = useState(false);
 
@@ -55,6 +64,11 @@ export default function Canvas3D() {
   }, []);
 
   useEffect(() => trackPointer(), []);
+  // Placa fraca (nível mínimo): a página também alivia a GPU (sem desfoque de fundo, ver globals.css)
+  useEffect(() => {
+    document.documentElement.classList.toggle('q-low', quality === 'low');
+    return () => document.documentElement.classList.remove('q-low');
+  }, [quality]);
   // O código da cena chegou e ela começou a montar (o ensō decide por isto se ainda espera)
   useEffect(() => { journeyStore.setState({ sceneMounted: true }); }, []);
 
@@ -89,7 +103,7 @@ export default function Canvas3D() {
         // ?perf na URL: expõe o renderer para medir programas, draw calls e triângulos
         if (new URLSearchParams(window.location.search).has('perf')) window.__r3f = state;
       }}
-      dpr={retro ? retroDpr(window.innerWidth) : settings.dpr}
+      dpr={retro ? retroDpr(window.innerWidth) : quality === 'low' && !lite ? settings.dpr * gpuScale : settings.dpr}
       // Mede o tamanho pelo layout (offsetWidth/Height), não pelo retângulo visual: uma
       // transformação no contêiner (a lente do domínio puxando a cena) não redimensiona o
       // renderizador e o bloom a cada quadro
@@ -100,7 +114,7 @@ export default function Canvas3D() {
     >
       {/* Fora do frameloop "always" os frames chegam em rajadas e o FPS medido não vale */}
       {frameloop === 'always' && warmedUp && !lite ? (
-        <PerformanceMonitor bounds={FPS_BOUNDS} onDecline={() => journeyStore.getState().downgradeQuality()} />
+        <PerformanceMonitor bounds={FPS_BOUNDS} onDecline={onDecline} onIncline={onIncline} />
       ) : null}
       <World onReady={onCompiled} />
       <PhotoShot />

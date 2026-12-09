@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { EffectComposer, Bloom, GodRays, SMAA } from '@react-three/postprocessing';
 import { Color } from 'three';
@@ -17,8 +17,11 @@ import Grade from './Grade';
 function RaysSource({ onReady }) {
   const color = useMemo(() => new Color(), []);
   const level = useRef(1);
+  const ref = useRef(null);
+  const attach = useCallback((m) => { ref.current = m; onReady(m); }, [onReady]);
   useFrame((state, delta) => {
-    const mesh = state.scene.getObjectByName('rays-source');
+    // Pelo ref: procurar pelo nome percorria a cena inteira a cada quadro
+    const mesh = ref.current;
     if (!mesh) return;
     const store = journeyStore.getState();
     const { theme } = store;
@@ -38,7 +41,7 @@ function RaysSource({ onReady }) {
     mesh.visible = hero > 0.01;
   });
   return (
-    <mesh name="rays-source" ref={onReady}>
+    <mesh name="rays-source" ref={attach}>
       <circleGeometry args={[CELESTIAL.radius * 0.82, 48]} />
       <meshBasicMaterial transparent depthWrite={false} fog={false} toneMapped={false} />
     </mesh>
