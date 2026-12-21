@@ -241,7 +241,7 @@ test.describe('Página /projects (作)', () => {
     await page.goto('/projects');
     const featured = grid(page).locator('.pj-card.is-featured');
     await expect(featured).toContainText('IMACARDIOS');
-    await expect(featured.locator('.pj-stats dd')).toHaveText(['42+', '2.000+']);
+    await expect(featured.locator('.pj-stats dd')).toHaveText(['53', '5.000+']);
     const fit = grid(page).locator('.pj-card.is-group', { hasText: 'FIT.AI' });
     await expect(fit.locator('.pj-part-link')).toHaveCount(2);
     for (const title of ['Saeko Artes', 'ARCA', 'GLOW LASER', 'Este Portfólio']) {

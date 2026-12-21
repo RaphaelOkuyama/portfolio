@@ -126,7 +126,7 @@ export default function ExperienceSection({ experience, education, labels, title
               <span className="exp-hanko font-jp" aria-hidden="true">学</span>
               <header className="exp-head">
                 <p className="exp-period">
-                  {labels.expected}: {formatMonth(education.end, language)}
+                  {labels.graduated}: {formatMonth(education.end, language)}
                 </p>
                 <p className="exp-badges"><span className="exp-badge">{labels.education}</span></p>
                 <h3 className="exp-company">{education.institution}</h3>

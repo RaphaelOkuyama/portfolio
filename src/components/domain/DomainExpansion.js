@@ -33,8 +33,8 @@ import { CinemaOver, CinemaUnder } from './Cinema';
 // Enquanto o vazio cobre a tela, a cena 3D para de desenhar (journeyStore.covered)
 
 const METRICS = {
-  pt: [['42+', 'clínicas'], ['2.000+', 'laudos/mês'], ['-70%', 'tempo de contratos'], ['-83%', 'chamados'], ['40+', 'PDVs'], ['2FA', 'segurança']],
-  en: [['42+', 'clinics'], ['2,000+', 'reports/month'], ['-70%', 'contract time'], ['-83%', 'tickets'], ['40+', 'POS'], ['2FA', 'security']],
+  pt: [['53', 'clínicas'], ['5.000+', 'laudos/mês'], ['-70%', 'tempo de contratos'], ['-83%', 'chamados'], ['40+', 'PDVs'], ['2FA', 'segurança']],
+  en: [['53', 'clinics'], ['5,000+', 'reports/month'], ['-70%', 'contract time'], ['-83%', 'tickets'], ['40+', 'POS'], ['2FA', 'security']],
 };
 // O que pode ser reconstruído: folhas visíveis da página (o resto é filtrado em pickTargets)
 const TARGETS = 'header a, header button, main h1, main h2, main h3, main p, main a, main button, main img, main li, main figure';

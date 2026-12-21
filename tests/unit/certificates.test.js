@@ -53,9 +53,9 @@ describe('certificados', () => {
     expect(summaryText('{hours}h', school)).toBe('218h');
   });
 
-  it('a graduação fica prevista até o mês de conclusão e concluída depois dele', () => {
+  it('a graduação fica prevista antes do mês de conclusão e concluída a partir dele', () => {
     expect(degreeDone('2026-12', new Date(2026, 10, 9))).toBe(false);
-    expect(degreeDone('2026-12', new Date(2026, 11, 20))).toBe(false);
+    expect(degreeDone('2026-12', new Date(2026, 11, 20))).toBe(true);
     expect(degreeDone('2026-12', new Date(2027, 0, 3))).toBe(true);
   });
 

@@ -9,13 +9,13 @@ async function open(page, url) {
 }
 
 test.describe('Certificados: graduação, datas e visualizador', () => {
-  test('a graduação abre a página, com o selo 卒業見込 enquanto a conclusão é prevista', async ({ page }) => {
+  test('a graduação abre a página, com o selo 卒業 depois de concluída', async ({ page }) => {
     await open(page, '/certificates');
     const degree = page.locator('.cert-degree[data-lang="pt"]');
     await expect(degree).toBeVisible();
     await expect(degree.getByRole('heading', { name: 'Engenharia de Computação' })).toBeVisible();
-    await expect(degree).toContainText('Conclusão prevista: Dez 2026');
-    await expect(degree.locator('.cert-degree-stamp')).toHaveText('卒業見込');
+    await expect(degree).toContainText('Concluída em: Dez 2026');
+    await expect(degree.locator('.cert-degree-stamp')).toHaveText('卒業');
     // Antes dos filtros e dos grupos
     const degreeBox = await degree.boundingBox();
     const filtersBox = await page.locator('.cert-filters').boundingBox();
@@ -95,7 +95,7 @@ test.describe('Página de projeto: capa, ficha e o caso', () => {
     const meta = page.locator('.case-meta');
     await expect(meta.locator('dt')).toHaveText(['Papel', 'Contexto', 'Período', 'Status', 'Role para ler']);
     await expect(meta.locator('dd').first()).toHaveText('Full-stack, em dupla');
-    await expect(meta).toContainText('Mai 2025 – atual');
+    await expect(meta).toContainText('Mai 2026 – atual');
     await expect(page.locator('.case-cover.is-ecg')).toBeAttached();
   });
 

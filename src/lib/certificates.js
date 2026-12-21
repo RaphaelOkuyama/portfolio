@@ -75,8 +75,8 @@ export function summaryText(template, certificates) {
     .replace('{hours}', studyHours(certificates));
 }
 
-// Graduação: em andamento até o mês de conclusão, concluída depois dele ('AAAA-MM')
+// Graduação: em andamento antes do mês de conclusão, concluída a partir dele ('AAAA-MM')
 export function degreeDone(end, today = new Date()) {
   const now = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-  return now > end;
+  return now >= end;
 }

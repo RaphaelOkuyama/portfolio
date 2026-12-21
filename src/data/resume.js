@@ -93,7 +93,7 @@ export const resumeData = {
     },
     hero: {
       roles: ['Desenvolvedor full-stack', 'APIs, integrações e IA'],
-      summary: 'Construí, em dupla, uma plataforma de telecardiologia que atende 42+ clínicas e por onde passam 2.000+ laudos assinados por mês.',
+      summary: 'Construí, em dupla, uma plataforma de telecardiologia que atende 53 clínicas e por onde passam 5.000+ laudos assinados por mês.',
       // A seta da hero explica o caminho: 奥山 é a montanha, rolar é entrar nela
       scrollCue: '奥山 quer dizer montanha profunda. Role para entrar.',
       available: 'Disponível para',
@@ -116,7 +116,7 @@ export const resumeData = {
       paragraphs: [
         'Sou descendente de japoneses por parte de pai e de mãe, e a cultura japonesa sempre esteve presente na minha família: nos meus avós, nos costumes e nas pequenas tradições. 奥山 (Okuyama) significa "montanha profunda", algo que vem de longe, guarda histórias e segue existindo nas novas gerações.',
         'Na tecnologia encontrei um jeito de transformar curiosidade em coisas concretas: produtos que unem engenharia, interação e design. Fora do código: animes (alguns estão escondidos por aqui), jogos online e futebol.',
-        'Hoje sou desenvolvedor full-stack, estudo Engenharia de Computação na FACENS e procuro um time onde eu possa construir produto de ponta a ponta.',
+        'Hoje sou desenvolvedor full-stack, formado em Engenharia de Computação pela FACENS, e procuro um time onde eu possa construir produto de ponta a ponta.',
       ],
       // Os dois sobrenomes: o do pai (Okuyama) e o da mãe (Haga)
       names: [
@@ -151,7 +151,7 @@ export const resumeData = {
       current: "Atual",
       parallel: "em paralelo",
       education: "Formação",
-      expected: "Conclusão prevista",
+      graduated: "Concluída em",
       viewProject: "Ver o projeto",
       tags: "Ferramentas",
     },
@@ -173,7 +173,7 @@ export const resumeData = {
       {
         id: 2,
         start: "2025-02",
-        end: null,
+        end: "2026-12",
         type: "Estágio",
         role: "Estagiário de Desenvolvimento de Software e TI",
         company: "Prefeitura de Mairinque",
@@ -187,15 +187,15 @@ export const resumeData = {
       },
       {
         id: 3,
-        start: "2025-05",
+        start: "2026-05",
         end: null,
         type: "Freelance",
         role: "Desenvolvedor Full-Stack",
         company: "IMACARDIOS",
         summary: "Construí, em dupla, o full-stack de uma plataforma B2B de telecardiologia em produção.",
         highlights: [
-          { value: "42+", text: "clínicas usando a plataforma no Brasil e na América Latina" },
-          { value: "2.000+", text: "laudos assinados por mês" },
+          { value: "53", text: "clínicas usando a plataforma no Brasil e na América Latina" },
+          { value: "5.000+", text: "laudos assinados por mês" },
           { value: "2FA", text: "obrigatório para médicos e administradores, com dados sensíveis isolados (LGPD)" },
         ],
         tags: ["NestJS", "Prisma", "PostgreSQL", "Next.js", "Swagger", "Jest"],
@@ -264,8 +264,8 @@ export const resumeData = {
       caseDecisions: "O que decidi",
       caseResult: "Resultado",
       featuredStats: [
-        { value: "42+", label: "clínicas no Brasil e na América Latina" },
-        { value: "2.000+", label: "laudos assinados por mês" },
+        { value: "53", label: "clínicas no Brasil e na América Latina" },
+        { value: "5.000+", label: "laudos assinados por mês" },
       ],
       groups: {
         "fit-ai": { title: "FIT.AI: Plataforma de Treinos", desc: "App mobile-first com coach de IA em tempo real e a API própria por trás dele." },
@@ -310,10 +310,10 @@ export const resumeData = {
     projects: [
       {
         id: 11, slug: 'imacardios', type: 'fullstack', featured: true, title: 'IMACARDIOS: Telemedicina e Telelaudos',
-        role: "Full-stack, em dupla", context: "Freelance remunerado", period: {start: "2025-05",end: null},
+        role: "Full-stack, em dupla", context: "Freelance remunerado", period: {start: "2026-05",end: null},
         stack: ['Next.js', 'React', 'NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Swagger', 'Jest', 'Playwright', 'Supertest'],
-        shortDesc: 'Plataforma B2B de telecardiologia em produção: 42+ clínicas e 2.000+ laudos por mês.',
-        longDesc: 'Freelance remunerado, desenvolvido em dupla. A IMACARDIOS é uma plataforma B2B de telecardiologia em produção, atendendo redes de saúde no Brasil e na América Latina, hoje com mais de 42 clínicas e mais de 2.000 laudos assinados por mês.\n\nProjetei o isolamento de dados sensíveis (CPF e diagnóstico fora do banco principal) e o isolamento entre clínicas em duas camadas: na aplicação e nas regras do Postgres. O back-end em NestJS + Prisma/PostgreSQL é documentado com Swagger e coberto por testes.',
+        shortDesc: 'Plataforma B2B de telecardiologia em produção: 53 clínicas e 5.000+ laudos por mês.',
+        longDesc: 'Freelance remunerado, desenvolvido em dupla. A IMACARDIOS é uma plataforma B2B de telecardiologia em produção, atendendo redes de saúde no Brasil e na América Latina, hoje com 53 clínicas e mais de 5.000 laudos assinados por mês.\n\nProjetei o isolamento de dados sensíveis (CPF e diagnóstico fora do banco principal) e o isolamento entre clínicas em duas camadas: na aplicação e nas regras do Postgres. O back-end em NestJS + Prisma/PostgreSQL é documentado com Swagger e coberto por testes.',
         features: ['Plataforma multi-tenant com isolamento entre clínicas em duas camadas', 'Dados sensíveis (CPF e diagnóstico) fora do banco principal', '2FA obrigatório para médicos e administradores (LGPD)', 'Back-end em NestJS + Prisma/PostgreSQL', 'API documentada com Swagger/OpenAPI', 'Testes com Jest, Playwright e Supertest', 'Em produção no Brasil e na América Latina'],
         repoLink: null, deployLink: 'https://app.imacardios.com',
         caseStudy: {
@@ -324,7 +324,7 @@ export const resumeData = {
             '2FA obrigatório para médicos e administradores.',
             'API em NestJS + Prisma documentada no Swagger e coberta por testes (Jest, Supertest e Playwright).',
           ],
-          result: 'Em produção no Brasil e na América Latina: mais de 42 clínicas e mais de 2.000 laudos assinados por mês.',
+          result: 'Em produção no Brasil e na América Latina: 53 clínicas e mais de 5.000 laudos assinados por mês.',
           diagram: {
             alt: 'Diagrama: as clínicas passam pela API, que isola os dados por clínica, e pelo PostgreSQL, que repete o isolamento nas suas regras; CPF e diagnóstico ficam num banco separado.',
             clinic: 'Clínica',
@@ -541,7 +541,7 @@ export const resumeData = {
     },
     hero: {
       roles: ['Full-stack developer', 'APIs, integrations & AI'],
-      summary: 'I co-built a telecardiology platform that serves 42+ clinics and carries 2,000+ signed medical reports a month.',
+      summary: 'I co-built a telecardiology platform that serves 53 clinics and carries 5,000+ signed medical reports a month.',
       scrollCue: '奥山 means “deep mountain”. Scroll to enter.',
       available: 'Available for',
       ctaProjects: 'See projects',
@@ -563,7 +563,7 @@ export const resumeData = {
       paragraphs: [
         'I am of Japanese descent on both my father’s and my mother’s side, and Japanese culture has always been part of my family: in my grandparents, our customs and the small traditions. 奥山 (Okuyama) means "deep mountain", something that comes from far away, keeps stories and lives on in new generations.',
         'Technology is where I found a way to turn curiosity into concrete things: products that bring together engineering, interaction and design. Beyond code: anime (a few are hidden around here), online games and football.',
-        'Today I am a full-stack developer, studying Computer Engineering at FACENS, looking for a team where I can build products end to end.',
+        'Today I am a full-stack developer with a Computer Engineering degree from FACENS, looking for a team where I can build products end to end.',
       ],
       names: [
         { kanji: '奥山', romaji: 'Okuyama', note: 'father’s family · "deep mountain"' },
@@ -595,7 +595,7 @@ export const resumeData = {
       current: "Present",
       parallel: "concurrent",
       education: "Education",
-      expected: "Expected graduation",
+      graduated: "Completed",
       viewProject: "See the project",
       tags: "Tools",
     },
@@ -617,7 +617,7 @@ export const resumeData = {
       {
         id: 2,
         start: "2025-02",
-        end: null,
+        end: "2026-12",
         type: "Internship",
         role: "Software Development & IT Intern",
         company: "Mairinque City Hall",
@@ -631,15 +631,15 @@ export const resumeData = {
       },
       {
         id: 3,
-        start: "2025-05",
+        start: "2026-05",
         end: null,
         type: "Freelance",
         role: "Full-Stack Developer",
         company: "IMACARDIOS",
         summary: "Co-built, in a team of two, the full stack of a B2B telecardiology platform in production.",
         highlights: [
-          { value: "42+", text: "clinics using the platform across Brazil and Latin America" },
-          { value: "2,000+", text: "reports signed per month" },
+          { value: "53", text: "clinics using the platform across Brazil and Latin America" },
+          { value: "5,000+", text: "reports signed per month" },
           { value: "2FA", text: "mandatory for doctors and admins, with sensitive data kept isolated (LGPD)" },
         ],
         tags: ["NestJS", "Prisma", "PostgreSQL", "Next.js", "Swagger", "Jest"],
@@ -706,8 +706,8 @@ export const resumeData = {
       caseDecisions: "What I decided",
       caseResult: "Result",
       featuredStats: [
-        { value: "42+", label: "clinics across Brazil and Latin America" },
-        { value: "2,000+", label: "reports signed per month" },
+        { value: "53", label: "clinics across Brazil and Latin America" },
+        { value: "5,000+", label: "reports signed per month" },
       ],
       groups: {
         "fit-ai": { title: "FIT.AI: Workout Platform", desc: "Mobile-first app with a real-time AI coach and its own API behind it." },
@@ -752,10 +752,10 @@ export const resumeData = {
     projects: [
       {
         id: 11, slug: 'imacardios', type: 'fullstack', featured: true, title: 'IMACARDIOS: Telemedicine & Remote Reports',
-        role: "Full-stack, in a pair", context: "Paid freelance", period: {start: "2025-05",end: null},
+        role: "Full-stack, in a pair", context: "Paid freelance", period: {start: "2026-05",end: null},
         stack: ['Next.js', 'React', 'NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Swagger', 'Jest', 'Playwright', 'Supertest'],
-        shortDesc: 'B2B telecardiology platform in production: 42+ clinics and 2,000+ reports per month.',
-        longDesc: 'Paid freelance project, built in a team of two. IMACARDIOS is a B2B telecardiology platform in production, serving healthcare networks in Brazil and Latin America, now with 42+ clinics and 2,000+ signed reports per month.\n\nI designed the isolation of sensitive data (CPF and diagnosis kept outside the main database) and tenant isolation between clinics in two layers: in the application and in Postgres rules. The NestJS + Prisma/PostgreSQL back end is documented with Swagger and covered by tests.',
+        shortDesc: 'B2B telecardiology platform in production: 53 clinics and 5,000+ reports per month.',
+        longDesc: 'Paid freelance project, built in a team of two. IMACARDIOS is a B2B telecardiology platform in production, serving healthcare networks in Brazil and Latin America, now with 53 clinics and 5,000+ signed reports per month.\n\nI designed the isolation of sensitive data (CPF and diagnosis kept outside the main database) and tenant isolation between clinics in two layers: in the application and in Postgres rules. The NestJS + Prisma/PostgreSQL back end is documented with Swagger and covered by tests.',
         features: ['Multi-tenant platform with two-layer clinic isolation', 'Sensitive data (CPF and diagnosis) kept outside the main database', 'Mandatory 2FA for doctors and admins (LGPD)', 'NestJS + Prisma/PostgreSQL back end', 'API documented with Swagger/OpenAPI', 'Tests with Jest, Playwright and Supertest', 'In production across Brazil and Latin America'],
         repoLink: null, deployLink: 'https://app.imacardios.com',
         caseStudy: {
@@ -766,7 +766,7 @@ export const resumeData = {
             'Mandatory 2FA for doctors and admins.',
             'NestJS + Prisma API documented in Swagger and covered by tests (Jest, Supertest and Playwright).',
           ],
-          result: 'In production across Brazil and Latin America: 42+ clinics and 2,000+ signed reports a month.',
+          result: 'In production across Brazil and Latin America: 53 clinics and 5,000+ signed reports a month.',
           diagram: {
             alt: 'Diagram: clinics go through the API, which isolates data per clinic, and through PostgreSQL, which repeats the isolation in its rules; CPF and diagnosis live in a separate database.',
             clinic: 'Clinic',

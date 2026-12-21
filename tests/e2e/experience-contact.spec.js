@@ -54,14 +54,14 @@ test.describe('Experiência (歩)', () => {
     ]);
   });
 
-  test('cada cargo mostra período, duração, conquistas e tags; os atuais aparecem em paralelo', async ({ page }) => {
+  test('cada cargo mostra período, duração, conquistas e tags; os sobrepostos aparecem em paralelo', async ({ page }) => {
     await openHome(page);
     const cards = page.locator('#experience .exp-card');
     const imacardios = cards.nth(0);
-    await expect(imacardios.locator('.exp-period')).toContainText('Mai 2025 - Atual');
+    await expect(imacardios.locator('.exp-period')).toContainText('Mai 2026 - Atual');
     await expect(imacardios.locator('.exp-duration')).toContainText(/\d+ (ano|mes)/);
     await expect(imacardios.locator('.exp-badge')).toHaveText(['Freelance', 'em paralelo']);
-    await expect(imacardios.locator('.exp-value')).toHaveText(['42+', '2.000+', '2FA']);
+    await expect(imacardios.locator('.exp-value')).toHaveText(['53', '5.000+', '2FA']);
     await expect(imacardios.locator('.exp-tags li')).toContainText(['NestJS']);
     await expect(cards.nth(1).locator('.exp-badge')).toHaveText(['Estágio', 'em paralelo']);
     // O antigo terminou quando o estágio começou: não é paralelo

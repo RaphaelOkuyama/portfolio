@@ -102,7 +102,7 @@ function CertificateList({ lang }) {
 }
 
 // 学 A graduação antes dos cursos: a credencial mais forte. O selo em japonês é o do 履歴書
-// (currículo japonês): 卒業見込 enquanto a conclusão é prevista, 卒業 depois dela
+// (currículo japonês): 卒業見込 enquanto a conclusão é prevista, 卒業 a partir do mês dela
 function DegreeCard({ lang }) {
   const { education, certificatesPage: labels } = resumeData[lang];
   const done = degreeDone(education.end);

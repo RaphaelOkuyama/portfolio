@@ -77,7 +77,7 @@ const season = localFont({
 });
 
 const DESCRIPTION =
-  'Raphael Okuyama, desenvolvedor full-stack (Next.js, NestJS, TypeScript). Software em produção para 42+ clínicas. Disponível para CLT, PJ e freelance.';
+  'Raphael Okuyama, desenvolvedor full-stack (Next.js, NestJS, TypeScript). Software em produção para 53 clínicas. Disponível para CLT, PJ e freelance.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),

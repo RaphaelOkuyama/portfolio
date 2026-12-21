@@ -6,16 +6,16 @@ export const CAPSULE = { project: '#c8322a', certificate: '#2f5d8a', fact: '#b98
 // Fatos soltos: os números reais da experiência e a origem do nome
 const FACTS = {
   pt: [
-    ['42+', 'clínicas atendidas pela plataforma de telecardiologia'],
-    ['2.000+', 'laudos assinados por mês na IMACARDIOS'],
+    ['53', 'clínicas atendidas pela plataforma de telecardiologia'],
+    ['5.000+', 'laudos assinados por mês na IMACARDIOS'],
     ['-70%', 'no tempo de emissão de contratos'],
     ['-83%', 'de chamados de suporte'],
     ['40+', 'pontos de venda usando o sistema'],
     ['奥山', 'quer dizer "montanha profunda": o caminho deste site'],
   ],
   en: [
-    ['42+', 'clinics served by the telecardiology platform'],
-    ['2,000+', 'reports signed every month at IMACARDIOS'],
+    ['53', 'clinics served by the telecardiology platform'],
+    ['5,000+', 'reports signed every month at IMACARDIOS'],
     ['-70%', 'in contract issuing time'],
     ['-83%', 'support tickets'],
     ['40+', 'points of sale running the system'],

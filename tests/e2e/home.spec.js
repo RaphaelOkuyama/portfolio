@@ -10,7 +10,7 @@ test.describe('Hero', () => {
   test('frase de valor, disponibilidade e os dois atalhos', async ({ page }) => {
     await openHome(page);
     const hero = page.locator('#hero');
-    await expect(hero.locator('.hero-summary')).toHaveText('Construí, em dupla, uma plataforma de telecardiologia que atende 42+ clínicas e por onde passam 2.000+ laudos assinados por mês.', { useInnerText: true });
+    await expect(hero.locator('.hero-summary')).toHaveText('Construí, em dupla, uma plataforma de telecardiologia que atende 53 clínicas e por onde passam 5.000+ laudos assinados por mês.', { useInnerText: true });
     await expect(hero.locator('.hero-available')).toHaveText('Disponível para CLT · PJ · Freelance', { useInnerText: true });
     await expect(hero.getByRole('link', { name: 'Ver projetos' })).toHaveAttribute('href', '/#projects');
     await hero.getByRole('link', { name: 'Fale comigo' }).click();

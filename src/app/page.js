@@ -13,9 +13,9 @@ const NAME_PARTS = profile.name.split(' ');
 const FAMILY_NAME = NAME_PARTS.at(-1);
 const GIVEN_NAMES = NAME_PARTS.slice(0, -1).join(' ');
 
-// Os números do resumo (42+, 2.000+) em destaque: são a prova, e sumiam no meio da frase
+// Os números do resumo (53, 5.000+) em destaque: são a prova, e sumiam no meio da frase
 function withFigures(text) {
-  return text.split(/(\d[\d.,]*\+)/).map((part, i) => (
+  return text.split(/(\d[\d.,]*\+?)/).map((part, i) => (
     i % 2 ? <strong key={i} className="hero-figure">{part}</strong> : part
   ));
 }
