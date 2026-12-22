@@ -43,6 +43,12 @@ export default function SmoothScroll() {
       setProgress(instance.progress);
       feedScrollVelocity(instance.velocity);
     });
+    // Link clicado com a página ainda rolando (roda do mouse, trilho): sem parar aqui, o quadro seguinte do
+    // Lenis desfazia o salto até a âncora. Na captura, para valer antes de o próprio link rolar a página
+    const onClick = (e) => {
+      if (e.target.closest?.('a')) lenis.reset();
+    };
+    window.addEventListener('click', onClick, { capture: true });
     const tick = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
@@ -50,6 +56,10 @@ export default function SmoothScroll() {
 
     return () => {
       gsap.ticker.remove(tick);
+      window.removeEventListener('click', onClick, { capture: true });
+      // Sem GPU, a cena só descobre no primeiro gesto, que pode ser um clique no trilho: o trajeto
+      // que o Lenis começou termina com a rolagem nativa, em vez de parar no meio
+      if (lenis.isScrolling === 'smooth') window.scrollTo({ top: lenis.animate.to, behavior: 'smooth' });
       lenis.destroy();
       lenisRef.current = null;
       setLenis(null);
