@@ -10,7 +10,7 @@ import Ruby from '../Ruby';
 // Degraus da cor da estação por estação (ver o efeito do --season)
 const INK_STEPS = 12;
 
-// 山 人 技 作 歩 縁: o mapa do caminho montanha adentro. Um kanji por seção da home, aceso na seção atual
+// 山 人 作 技 歩 縁: o mapa do caminho montanha adentro. Um kanji por seção da home, aceso na seção atual
 // (a mesma que a cena 3D usa); clicar leva até ela. No tablet e no celular o trilho some e a seção
 // atual vira um selo na navbar (SectionChip)
 export default function SectionRail({ sections }) {

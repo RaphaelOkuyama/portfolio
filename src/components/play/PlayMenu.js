@@ -1,15 +1,17 @@
 'use client';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Gamepad2 } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 import { useJourney } from '../../store/journey';
 import { useSettings } from '../../context/SettingsContext';
 import { GENERATIONS, PET_STARTERS, PET_TYPES, SHINY_ODDS, petById, petFamily, triesFor } from '../../lib/pets';
 import { canPhoto, setPhoto, setRetro, setRetroMusic, switchPet } from '../../lib/play';
+import QualityPicker from '../QualityPicker';
+import SoundToggle from '../SoundToggle';
 import PetSprite from './PetSprite';
 
 const TEXT = {
   pt: {
-    title: 'Extras', open: 'Extras: modo Famicom, modo foto e Pokémon',
+    title: 'Extras', open: 'Ajustes: som, gráficos, modo Famicom, modo foto e Pokémon',
     retro: ['Modo Famicom', 'A cena em pixels, com música chiptune'],
     music: ['Música do Famicom', 'Tocando. Clique para ficar só com os pixels', 'Desligada. Clique para tocar'],
     photo: ['Modo foto', 'Esconde a página e solta a câmera da cena'],
@@ -25,7 +27,7 @@ const TEXT = {
     shinyShort: (n, pct) => `✦ Shiny: ${pct} por inicial escolhido (1 em ${n})`,
   },
   en: {
-    title: 'Extras', open: 'Extras: Famicom mode, photo mode and Pokémon',
+    title: 'Extras', open: 'Settings: sound, graphics, Famicom mode, photo mode and Pokémon',
     retro: ['Famicom mode', 'The scene in pixels, with chiptune music'],
     music: ['Famicom music', 'Playing. Click to keep only the pixels', 'Off. Click to play'],
     photo: ['Photo mode', 'Hides the page and frees the scene camera'],
@@ -114,7 +116,7 @@ function Body({ t, language, onAction }) {
 }
 
 // 遊: o menu de extras (modo Famicom, modo foto, bichinhos). `inline` mostra tudo direto (menu
-// do celular); senão, um botão na barra abre o painel
+// do celular); senão, um botão na barra abre o painel, com o som e os gráficos em cima
 export default function PlayMenu({ inline = false, onAction = () => {} }) {
   const { language } = useSettings();
   const t = TEXT[language] ?? TEXT.pt;
@@ -146,10 +148,12 @@ export default function PlayMenu({ inline = false, onAction = () => {} }) {
   return (
     <div ref={rootRef} className="quality play">
       <button type="button" className="quality-button" aria-haspopup="true" aria-expanded={open} aria-label={t.open} title={t.open} onClick={() => setOpen((o) => !o)}>
-        <Gamepad2 size={20} aria-hidden="true" />
+        <SlidersHorizontal size={20} aria-hidden="true" />
       </button>
       {open && (
         <div className="quality-pop play-pop" aria-labelledby={id}>
+          <SoundToggle inline />
+          <QualityPicker />
           <p id={id} className="quality-title"><span className="font-jp" aria-hidden="true">遊</span> {t.title}</p>
           <Body t={t} language={language} onAction={() => { setOpen(false); onAction(); }} />
         </div>

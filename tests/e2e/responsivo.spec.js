@@ -60,10 +60,23 @@ test.describe('Bordas livres no laptop', () => {
     await scrollToSection(page, 'experience', 120);
     await expect(rail).toBeVisible();
     await expect(social).toBeVisible();
+    // No Contato os mesmos links já estão na lista da seção: só o trilho fica
+    await scrollToSection(page, 'contato', 120);
+    await expect(social).toBeHidden();
+    await expect(rail).toBeVisible();
     // O rodapé tem os próprios links
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(social).toBeHidden();
     await expect(rail).toBeHidden();
+  });
+
+  test('na Experiência, os textos ao lado dos números começam na mesma coluna', async ({ page }) => {
+    await open(page, '/');
+    const cards = await page.locator('.exp-highlights').evaluateAll((lists) => lists.map((ul) => (
+      [...ul.querySelectorAll('.has-value > span')].map((el) => Math.round(el.getBoundingClientRect().left))
+    )));
+    expect(cards[0]).toHaveLength(3);
+    for (const lefts of cards) expect(new Set(lefts).size).toBeLessThanOrEqual(1);
   });
 
   test('a linha de leitura do projeto some quando o rodapé chega', async ({ page }) => {
@@ -171,6 +184,20 @@ test.describe('Celular estreito (320px)', () => {
     expect(second.top).toBeGreaterThan(first.top);
     expect(Math.abs(second.left - first.left)).toBeLessThan(1);
     await expect(page.locator('.hero-roles')).toHaveCSS('clip-path', /inset/);
+  });
+});
+
+test.describe('Hero no celular (390px)', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('Ver projetos na linha toda; Fale comigo e Currículo lado a lado', async ({ page }) => {
+    await open(page, '/');
+    const hero = page.locator('#hero');
+    const [main, talk, resume] = await Promise.all(['Ver projetos', 'Fale comigo', 'Currículo'].map((name) => box(hero.getByRole('link', { name }))));
+    expect(talk.top).toBeGreaterThan(main.bottom);
+    expect(resume.top).toBe(talk.top);
+    expect(resume.width).toBeCloseTo(talk.width, 0);
+    expect(main.width).toBeGreaterThan(talk.width * 2);
   });
 });
 

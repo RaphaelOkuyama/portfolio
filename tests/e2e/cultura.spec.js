@@ -218,8 +218,8 @@ test.describe('家紋 Kamon', () => {
 test.describe('ふりがな Furigana', () => {
   test('os kanji do trilho trazem a leitura em hiragana; os títulos ficam só com o kanji', async ({ page }) => {
     await openHome(page);
-    await expect(page.locator('.section-kanji')).toHaveText(['人', '技', '作', '歩', '縁']);
-    await expect(page.locator('.section-rail-kanji rt')).toHaveText(['やま', 'ひと', 'わざ', 'さく', 'あゆみ', 'えん']);
+    await expect(page.locator('.section-kanji')).toHaveText(['人', '作', '技', '歩', '縁']);
+    await expect(page.locator('.section-rail-kanji rt')).toHaveText(['やま', 'ひと', 'さく', 'わざ', 'あゆみ', 'えん']);
   });
 });
 
@@ -298,16 +298,18 @@ test.describe('画質 Qualidade gráfica', () => {
 
   test('começa no mínimo; a escolha fica salva e vale depois de recarregar', async ({ page }) => {
     await openHome(page);
-    const open = page.getByRole('button', { name: /Gráficos: Mínimo/ });
-    await expect(open).toBeVisible();
-    await open.click();
+    const settings = page.getByRole('button', { name: /^Ajustes/ });
+    await settings.click();
     const group = page.getByRole('radiogroup', { name: /Gráficos/ });
     await expect(group.getByRole('radio', { name: /Mínimo/ })).toHaveAttribute('aria-checked', 'true');
     await group.getByRole('radio', { name: /Alto/ }).click();
-    await expect(group).toBeHidden();
+    await expect(group.getByRole('radio', { name: /Alto/ })).toHaveAttribute('aria-checked', 'true');
     expect(await page.evaluate(() => localStorage.getItem('oku-quality'))).toBe('high');
-    await page.reload();
-    await expect(page.getByRole('button', { name: /Gráficos: Alto/ })).toBeVisible({ timeout: 10_000 });
+    await page.keyboard.press('Escape');
+    await expect(group).toBeHidden();
+    await openHome(page);
+    await settings.click();
+    await expect(group.getByRole('radio', { name: /Alto/ })).toHaveAttribute('aria-checked', 'true');
   });
 
   test.describe('no celular', () => {

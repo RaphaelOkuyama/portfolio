@@ -3,12 +3,11 @@ import dynamic from 'next/dynamic';
 import { useJourney } from '../../store/journey';
 import { useSettings } from '../../context/SettingsContext';
 import { setRetroMusic } from '../../lib/play';
+import { STATIONS } from '../../lib/stations';
 import Pets from './Pets';
 
 // O modo foto só baixa quando alguém liga
 const PhotoMode = dynamic(() => import('./PhotoMode'), { ssr: false });
-
-const STAGES = ['hero', 'about', 'stack', 'projects', 'experience', 'contato'];
 
 // ファミコン: a moldura do modo de 8 bits. Linhas de varredura por cima de tudo e um placar de
 // jogo: a fase é a seção em que a pessoa está e os pontos sobem com a rolagem
@@ -18,7 +17,7 @@ function RetroHud() {
   const music = useJourney((s) => s.retroMusic);
   const { language } = useSettings();
   const en = language === 'en';
-  const stage = Math.max(0, STAGES.indexOf(section)) + 1;
+  const stage = Math.max(0, STATIONS.findIndex((s) => s.id === section)) + 1;
   return (
     <>
       <div className="retro-scan" aria-hidden="true" />

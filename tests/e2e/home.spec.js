@@ -18,7 +18,7 @@ test.describe('Hero', () => {
   });
 });
 
-test.describe('Trilho de seções (山 人 技 作 歩 縁)', () => {
+test.describe('Trilho de seções (山 人 作 技 歩 縁)', () => {
   test('acende a seção atual e leva até a escolhida', async ({ page }) => {
     const errors = collectConsoleErrors(page);
     await openHome(page);
@@ -30,6 +30,26 @@ test.describe('Trilho de seções (山 人 技 作 歩 縁)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-section', 'experience', { timeout: 6_000 });
     await expect(rail.getByRole('link', { name: /Experiência/ })).toHaveAttribute('aria-current', 'location');
     expect(errors).toEqual([]);
+  });
+
+  test('o menu marca Início no topo, Contato no contato e nada no meio', async ({ page }) => {
+    await openHome(page);
+    const marked = page.locator('.desktop-menu a:has(.nav-underline)');
+    await expect(marked).toHaveText(['Início']);
+    await page.getByRole('navigation', { name: 'Seções da página' }).getByRole('link', { name: /Experiência/ }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-section', 'experience', { timeout: 6_000 });
+    await expect(marked).toHaveCount(0);
+    await page.locator('.desktop-menu').getByRole('link', { name: 'Contato' }).click();
+    await expect(marked).toHaveText(['Contato'], { timeout: 6_000 });
+  });
+
+  test('link clicado com a página ainda rolando leva à seção', async ({ page }) => {
+    await openHome(page);
+    await page.mouse.move(600, 400);
+    await page.mouse.wheel(0, 900);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50);
+    await page.locator('.desktop-menu').getByRole('link', { name: 'Contato' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-section', 'contato', { timeout: 6_000 });
   });
 
   test.describe('no celular', () => {

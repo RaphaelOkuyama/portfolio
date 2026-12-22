@@ -13,10 +13,10 @@ export const HERO_SHOT = { yaw: 0.32, pitch: 0.02 };
 export const SECTION_SHOTS = {
   // Bambuzal: o olhar passeia de um lado a outro entre os colmos
   about: { from: { yaw: 0.07, pitch: 0.0, roll: -0.012 }, to: { yaw: -0.06, pitch: 0.01, roll: 0.01 } },
-  // Clareira do Tanabata: olha para baixo, para o jardim e as tiras de papel
-  stack: { from: { yaw: -0.02, pitch: -0.09, roll: 0 }, to: { yaw: 0.03, pitch: -0.13, roll: 0 } },
   // Emakimono: travelling lateral acompanhando o rolo que corre na horizontal
   projects: { from: { yaw: 0.1, pitch: -0.02, roll: 0 }, to: { yaw: -0.1, pitch: -0.02, roll: 0 } },
+  // Clareira do Tanabata: olha para baixo, para o jardim e as tiras de papel
+  stack: { from: { yaw: -0.02, pitch: -0.09, roll: 0 }, to: { yaw: 0.03, pitch: -0.13, roll: 0 } },
   // Experiência: ergue o olhar para o pagode do outro lado do rio
   experience: { from: { yaw: -0.03, pitch: 0.05, roll: 0.01 }, to: { yaw: 0.04, pitch: 0.07, roll: -0.008 } },
   // Contato: plano aberto descendo para o rio das lanternas
@@ -47,7 +47,7 @@ export function cameraShot(progress, { crossAt, aspect, ranges = {} }) {
 // Respiro de nanquim: nas viradas de capítulo a borda da tela escurece e volta (0–1)
 export function inkBreath(progress, ranges = {}) {
   let ink = 0;
-  for (const id of ['about', 'stack', 'projects', 'experience', 'contato']) {
+  for (const id of ['about', 'projects', 'stack', 'experience', 'contato']) {
     const start = ranges[id]?.[0];
     if (start === undefined || start <= 0.02) continue;
     const d = Math.abs(progress - start) / 0.03;

@@ -46,6 +46,9 @@ const vertexShader = /* glsl */ `
     local.xy = rot(t * aParams.z + aParams.x) * local.xy;
     local.yz = rot(t * aParams.z * 0.7) * local.yz;
 
+    // Rente à câmera a peça encolhe até sumir: a um passo dela, uma folha só cobria meia tela
+    local *= smoothstep(1.5, 5.5, -(modelViewMatrix * vec4(p, 1.0)).z);
+
     vUv = uv;
     vShade = 0.75 + 0.25 * sin(aParams.x + t);
 

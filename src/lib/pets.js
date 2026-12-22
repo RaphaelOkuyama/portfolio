@@ -82,6 +82,6 @@ export function evolvedPet(id, { section, progress, route = 'journey', festival 
   if (!pet || festival || photo) return pet;
   const stage = projectsOpen ? 1 : route !== 'journey' ? 0
     : section === 'contato' || progress >= 0.99 ? 2
-      : section === 'projects' || section === 'experience' ? 1 : 0;
+      : ['projects', 'stack', 'experience'].includes(section) ? 1 : 0;
   return petFamily(id)[Math.max(pet.stage, stage)];
 }

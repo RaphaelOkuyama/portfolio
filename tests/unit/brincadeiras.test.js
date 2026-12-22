@@ -185,8 +185,10 @@ describe('companheiro Pokémon', () => {
   it('evolui em Projetos e no Contato ou ao terminar a trilha, sem regredir', () => {
     PET_STARTERS.forEach((starter) => {
       const family = petFamily(starter.id);
-      expect(evolvedPet(starter.id, { section: 'stack', progress: 0.3 })).toBe(family[0]);
-      expect(evolvedPet(starter.id, { section: 'projects', progress: 0.5 })).toBe(family[1]);
+      expect(evolvedPet(starter.id, { section: 'about', progress: 0.1 })).toBe(family[0]);
+      expect(evolvedPet(starter.id, { section: 'projects', progress: 0.3 })).toBe(family[1]);
+      // Escolhido já depois dos Projetos: não volta à primeira forma
+      expect(evolvedPet(starter.id, { section: 'stack', progress: 0.5 })).toBe(family[1]);
       expect(evolvedPet(starter.id, { section: 'contato', progress: 0.9 })).toBe(family[2]);
       expect(evolvedPet(starter.id, { section: 'hero', progress: 0.99 })).toBe(family[2]);
       expect(evolvedPet(family[2].id, { section: 'hero', progress: 0 })).toBe(family[2]);

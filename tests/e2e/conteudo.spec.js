@@ -18,8 +18,11 @@ async function toProjects(page) {
 test('cada seção tem o seu 丁石 a caminho do 奥の院', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-station="about"] .choishi-mark')).toHaveText('四丁');
-  await expect(page.locator('[data-station="stack"] .choishi-mark')).toHaveText('三丁');
-  await expect(page.locator('[data-station="projects"] .choishi-mark')).toHaveText('二丁');
+  await expect(page.locator('[data-station="projects"] .choishi-mark')).toHaveText('三丁');
+  await expect(page.locator('[data-station="stack"] .choishi-mark')).toHaveText('二丁');
+  // O marco conta para trás na ordem da página: Projetos vem antes de Tecnologias
+  expect(await page.locator('[data-station]').evaluateAll((els) => els.map((el) => el.dataset.station)))
+    .toEqual(['about', 'projects', 'stack', 'experience', 'contato']);
   await expect(page.locator('[data-station="experience"] .choishi-mark')).toHaveText('一丁');
   await expect(page.locator('[data-station="contato"] .choishi-mark')).toHaveText('奥の院');
   // O marco é desenhado (gorintō sobre o pilar), sempre do mesmo tamanho, com o número dentro do pilar

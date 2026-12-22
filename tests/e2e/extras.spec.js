@@ -79,7 +79,7 @@ test.describe('Lanterna com o nome (灯籠流し)', () => {
 });
 
 test.describe('Página de projeto (作)', () => {
-  test('hero com ficha, links, stack em marquee e navegação para o próximo', async ({ page }) => {
+  test('hero com ficha, links, stack em camadas e navegação para o próximo', async ({ page }) => {
     const errors = collectConsoleErrors(page);
     await page.goto('/projects/totem-autoatendimento');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Totem de Autoatendimento');
@@ -95,10 +95,9 @@ test.describe('Página de projeto (作)', () => {
     await expect(page.getByRole('link', { name: /Ver site/ })).toHaveAttribute('target', '_blank');
     await expect(page.getByRole('link', { name: /Ver no GitHub/ })).toHaveAttribute('rel', /noopener/);
 
-    // Stack: lista parada em camadas, cada tecnologia uma vez; a faixa em movimento fica fora da árvore
+    // Stack: lista parada em camadas, cada tecnologia uma vez
     await expect(page.locator('.case-stack li')).toHaveCount(7);
     await expect(page.locator('.case-stack dt')).toHaveText(['Front-end', 'Back-end & dados']);
-    await expect(page.locator('.case-marquee')).toHaveAttribute('aria-hidden', 'true');
 
     // Seções numeradas; com imagens, a galeria aparece
     await expect(page.getByRole('heading', { level: 2, name: 'Visão geral' })).toBeVisible();
@@ -159,13 +158,9 @@ test.describe('Página de projeto (作)', () => {
   test.describe('com prefers-reduced-motion', () => {
     test.use({ reducedMotion: 'reduce' });
 
-    test('tudo visível de cara, sem marquee andando', async ({ page }) => {
+    test('tudo visível de cara', async ({ page }) => {
       await page.goto('/projects/totem-autoatendimento');
       await expect(page.locator('.case-lead')).toHaveCSS('opacity', '1');
-      const x = () => page.locator('.case-marquee-track').evaluate((el) => getComputedStyle(el).transform);
-      const before = await x();
-      await page.waitForTimeout(800);
-      expect(await x()).toBe(before);
     });
   });
 });

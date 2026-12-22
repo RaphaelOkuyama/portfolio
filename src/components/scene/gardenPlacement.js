@@ -8,7 +8,9 @@ import { GARDEN, GROUND } from './config';
 const CENTER = [0, groundHeight(0, GARDEN.z, GROUND), GARDEN.z];
 
 export function useGardenPlacement() {
-  // A faixa do Stack só controla os vaga-lumes (aparecem enquanto a seção está na tela)
-  const range = useJourney((s) => s.sectionRanges.stack) ?? GARDEN.fallbackRange;
-  return { center: CENTER, range };
+  // Só para os vaga-lumes: do rolo dos Projetos (a clareira já aparece ao fundo, no auge do verão)
+  // até o fim do Stack
+  const start = useJourney((s) => s.sectionRanges.projects?.[0]) ?? GARDEN.fallbackRange[0];
+  const end = useJourney((s) => s.sectionRanges.stack?.[1]) ?? GARDEN.fallbackRange[1];
+  return { center: CENTER, range: [start, end] };
 }

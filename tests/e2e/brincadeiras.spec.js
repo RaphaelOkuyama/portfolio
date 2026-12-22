@@ -7,7 +7,7 @@ async function openHome(page) {
   await page.goto('/');
   await expect(page.locator('[data-loader="enso"]')).toHaveCount(0, { timeout: 10_000 });
 }
-const extras = (page) => page.getByRole('button', { name: /^Extras/ });
+const extras = (page) => page.getByRole('button', { name: /^Ajustes/ });
 
 test('Pokémon shiny: sai no sorteio ao escolher, sem botão para ligar, e a evolução herda', async ({ page }) => {
   const errors = collectConsoleErrors(page);

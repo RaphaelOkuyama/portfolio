@@ -64,6 +64,17 @@ function Thumb({ project }) {
       </span>
     );
   }
+  // App de celular: três telas lado a lado, como no rolo da home. Uma só, cortada na largura do
+  // cartão, virava um pedaço de foto que não mostrava o app
+  if (project.imageMobile) {
+    return (
+      <span className="pj-thumb is-phones" aria-hidden="true">
+        {project.images.slice(0, 3).map((img) => (
+          <span key={img.src}><Image src={img.src} alt="" fill sizes="120px" /></span>
+        ))}
+      </span>
+    );
+  }
   const products = project.imageProducts ? project.images.filter((img) => img.fit === 'contain') : [];
   const img = products[0] ?? project.images[0];
   return (

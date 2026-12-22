@@ -714,8 +714,10 @@ main .container {
 @media (max-width: 560px) {
   .hero-name-jp { letter-spacing: 0.18em; margin-bottom: 12px; font-size: 0.72rem; }
   .hero-roles { margin-top: 16px; }
-  .hero-actions { margin-top: 22px; }
-  .hero-cta { padding: 10px 18px; font-size: 0.95rem; }
+  /* A ação principal na linha toda e as outras duas lado a lado (o Currículo quebrava sozinho) */
+  .hero-actions { margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; }
+  .hero-cta { padding: 10px 14px; font-size: 0.95rem; justify-content: center; }
+  .hero-cta.is-primary { grid-column: 1 / -1; }
 }
 
 .responsive-title {
@@ -781,7 +783,7 @@ main .container {
 .section-rail, .social-sidebar, .case-progress {
   transition: opacity 0.3s ease, visibility 0.3s;
 }
-:is(.section-rail, .social-sidebar, .case-progress)[data-covered] {
+:is(.section-rail, .social-sidebar, .case-progress)[data-covered], .social-sidebar.is-idle {
   opacity: 0;
   visibility: hidden;
 }
@@ -1972,10 +1974,14 @@ main .container {
   margin: 0 0 16px;
   padding: 0;
   display: grid;
-  gap: 8px;
+  /* A coluna dos números tem a largura do maior deles no cartão: os textos começam alinhados */
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 12px;
 }
+.exp-highlights li { grid-column: 1 / -1; }
+.exp-highlights .has-value { display: grid; grid-template-columns: subgrid; }
+.exp-highlights li:not(.has-value) { display: flex; }
 .exp-highlights li {
-  display: flex;
   align-items: baseline;
   gap: 12px;
   line-height: 1.5;
@@ -1992,8 +1998,6 @@ main .container {
   border-radius: 2px;
 }
 .exp-value {
-  flex: 0 0 auto;
-  min-width: 4.2ch;
   font-family: var(--font-display), var(--font-jp), serif;
   font-size: 1.35rem;
   font-weight: 800;
@@ -3430,40 +3434,6 @@ html.q-low .washi {
 .case-cover-method.is-delete { background: rgb(232 102 90 / 0.16); color: #f08a7c; }
 .case-cover-auth { display: inline-flex; flex: none; color: #a7adbd; }
 
-/* Stack em marquee: cheia e contorno alternados */
-.case-marquee {
-  overflow: hidden;
-  padding: clamp(18px, 3vw, 32px) 0;
-  border-block: 1px solid var(--border);
-  background: var(--bg-color);
-}
-.case-marquee-track {
-  display: flex;
-  width: max-content;
-  white-space: nowrap;
-}
-.case-marquee-track span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  padding-right: 0.45em;
-  font-family: var(--font-display), var(--font-jp), 'Yu Mincho', serif;
-  font-size: clamp(2.2rem, 6vw, 5.4rem);
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--text-primary);
-}
-.case-marquee-track span.is-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--text-primary);
-}
-.case-marquee-track i {
-  font-style: normal;
-  font-size: 0.6em;
-  color: var(--accent);
-  -webkit-text-stroke: 0;
-}
-
 /* Corpo do estudo: papel sólido, seções numeradas com título fixo ao lado */
 .case-paper {
   position: relative;
@@ -4572,6 +4542,21 @@ html:not(:lang(en)) [data-lang="en"] { display: none !important; }
 .nav-tools { display: flex; align-items: center; padding-left: 12px; border-left: 1px solid var(--border); }
 .nav-tools > button, .nav-tools .quality-button { min-width: 40px; min-height: 40px; display: flex; align-items: center; justify-content: center; }
 .nav-tools .sound-bars { right: 3px; bottom: 8px; }
+.nav-tools > .sound-toggle[aria-pressed='false'] { display: none; }
+/* Dentro do painel de ajustes: uma linha inteira, como as outras opções */
+.play-pop .sound-toggle.is-inline {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  transform: none;
+}
+.play-pop .sound-toggle:hover, .play-pop .sound-toggle:focus-visible { border-color: var(--accent); }
+.play-pop .sound-toggle[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.play-pop .quality.is-inline { width: auto; margin: 0 0 14px; }
+.play-pop .quality.is-inline > .quality-title { text-align: left; }
 .sound-toggle[aria-pressed='false'] { color: var(--text-secondary); }
 .sound-toggle.is-inline { transform: scale(1.2); }
 .sound-bars {
@@ -5541,6 +5526,14 @@ html.dx-frozen :is([data-cursor], [data-cursor-trail], .water-gl, .water-shadow)
   background: var(--card-bg);
 }
 .pj-thumb img { object-fit: cover; object-position: top center; }
+.pj-thumb.is-phones { display: flex; justify-content: center; gap: 12px; padding: 12px 12px 0; }
+.pj-thumb.is-phones > span {
+  position: relative;
+  width: 27%;
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 70%, transparent);
+}
 .pj-thumb.is-product { background: #fff; }
 .pj-thumb.is-product img { object-fit: contain; }
 
@@ -5767,8 +5760,9 @@ html.dx-frozen :is([data-cursor], [data-cursor-trail], .water-gl, .water-shadow)
 /* --- Auditoria nov/2026: legibilidade, páginas internas, toque e teclado --- */
 
 /* Barra: só o desfoque não segurava o texto sobre um print claro (capa da Saeko, papel do ECG).
-   Um véu da cor do fundo por baixo do vidro; no topo da home ele quase não aparece */
-.site-nav { background: color-mix(in srgb, var(--bg-color) 68%, transparent); }
+   Um véu da cor do fundo por baixo do vidro. Quase sólido: com 68% a foto do Sobre (preta) ainda
+   aparecia como uma mancha cinza atrás de "Contato" e "Currículo" no tema dia */
+.site-nav { background: color-mix(in srgb, var(--bg-color) 92%, transparent); }
 
 /* Primeiro Tab: pula a barra e vai ao conteúdo. Fora da tela até receber o foco */
 .skip-link {
@@ -5827,7 +5821,9 @@ main:focus { outline: none; }
 /* Hero: corpo maior e os números do resumo (42+, 2.000+) em destaque */
 .hero-roles { font-size: clamp(1rem, 1.4vw, 1.2rem); }
 .hero-summary {
-  max-width: 40ch;
+  max-width: 46ch;
+  /* Linhas de tamanho parecido: "por mês." sobrava sozinho na última */
+  text-wrap: balance;
   font-size: clamp(1.06rem, 1.55vw, 1.32rem);
   line-height: 1.55;
 }
@@ -5851,10 +5847,6 @@ main:focus { outline: none; }
   color: color-mix(in srgb, var(--accent) 7%, transparent);
   -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 38%, transparent);
 }
-/* Faixa da stack: menor (a stack legível vem logo abaixo, em camadas) */
-.case-marquee { padding: clamp(12px, 1.8vw, 20px) 0; }
-.case-marquee-track span { font-size: clamp(1.6rem, 3.4vw, 3rem); }
-
 /* Tanabata à noite: as tiras em cor cheia brigavam com a paleta noturna */
 [data-theme='night'] .zen-stone:not([data-active='true']) .zen-stone-face { filter: saturate(0.74) brightness(0.9); }
 

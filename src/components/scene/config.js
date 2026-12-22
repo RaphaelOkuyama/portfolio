@@ -214,7 +214,9 @@ export const GARDEN = {
   size: [16, 9],
   // Posição fixa no mundo (no celular a seção é bem mais alta e a faixa medida ia para fora)
   z: -14.5,
-  fallbackRange: [0.3, 0.55],
+  // Onde a câmera está no caminho quando o Stack entra na tela: a clareira inteira à frente
+  distance: 31,
+  fallbackRange: [0.45, 0.58],
   fireflyVolume: { x: [-11, 11], y: [0.3, 4.5], z: [-4.5, 4.5] },
 };
 
@@ -233,19 +235,19 @@ export const TANABATA = {
   streamerLength: 2.3,
 };
 
-// Momiji (紅葉) caindo em volta da câmera durante os Projetos (outono)
+// Momiji (紅葉) caindo em volta da câmera durante a Experiência (outono)
 export const MOMIJI = {
   // Metade da caixa em volta do ponto da curva no meio da seção
   halfSize: [16, 7, 14],
-  fallbackRange: [0.45, 0.72],
+  fallbackRange: [0.58, 0.8],
   size: [0.3, 0.3],
   countScale: 0.6,
 };
 
-// Neve (雪) da Experiência ao fim da jornada
+// Neve (雪) no Contato, o fim da jornada
 export const SNOW = {
   halfSize: [16, 8, 24],
-  fallbackStart: 0.72,
+  fallbackStart: 0.8,
   size: [0.09, 0.09],
   countScale: 0.8,
 };

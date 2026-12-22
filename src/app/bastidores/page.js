@@ -133,11 +133,11 @@ const SECTIONS = [
     body: {
       pt: [
         'Sem placa de vídeo (WebGL por software), a cena vira uma versão leve; sem WebGL, uma montanha pintada em Canvas 2D e SVG. Todo o conteúdo é HTML de verdade, e com movimento reduzido nada se mexe sozinho.',
-        'Vitest cobre a lógica (câmera, estações, qualidade, numerais) com 338 testes, e Playwright percorre o site de ponta a ponta, do loader ao formulário, com 260.',
+        'Vitest cobre a lógica (câmera, estações, qualidade, numerais) com 340 testes, e Playwright percorre o site de ponta a ponta, do loader ao formulário, com 265.',
       ],
       en: [
         'Without a GPU (software WebGL) the scene switches to a light version; without WebGL, a mountain painted in Canvas 2D and SVG. All content is real HTML, and with reduced motion nothing moves on its own.',
-        'Vitest covers the logic (camera, seasons, quality, numerals) with 338 tests, and Playwright walks the site end to end, from the loader to the form, with 260.',
+        'Vitest covers the logic (camera, seasons, quality, numerals) with 340 tests, and Playwright walks the site end to end, from the loader to the form, with 265.',
       ],
     },
   },

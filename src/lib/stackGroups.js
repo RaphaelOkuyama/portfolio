@@ -1,5 +1,5 @@
-// A stack de um projeto agrupada em camadas, para a lista parada da página do projeto (a faixa em
-// movimento é bonita, mas não dá para ler). O que não estiver nas listas cai em "Ferramentas"
+// A stack de um projeto agrupada em camadas, para a lista da página do projeto. O
+// que não estiver nas listas cai em "Ferramentas"
 const BACK = [
   'Node.js', 'NestJS', 'Express', 'Fastify', 'Prisma', 'PostgreSQL', 'Sequelize', 'AdminJS', 'JWT', 'Bcrypt',
   'UUID', 'Better Auth', 'FastAPI', 'Python', 'ONNX', 'MCP', 'Redis', 'Stripe', 'Google Gemini', 'Swagger', 'Swagger/OpenAPI', 'Zod', 'json-server',

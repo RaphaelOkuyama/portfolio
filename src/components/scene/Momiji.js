@@ -6,9 +6,9 @@ import FallingLeaves from './FallingLeaves';
 import { getCameraCurve, useCameraMap } from './useCameraMap';
 import { MOMIJI } from './config';
 
-// 紅葉: folhas de bordo caem em volta da câmera enquanto o emakimono dos Projetos rola
+// 紅葉: folhas de bordo caem em volta da câmera na Experiência, o trecho de outono do caminho
 export default function Momiji() {
-  const range = useJourney((s) => s.sectionRanges.projects) ?? MOMIJI.fallbackRange;
+  const range = useJourney((s) => s.sectionRanges.experience) ?? MOMIJI.fallbackRange;
   const [start, end] = range;
   const curve = getCameraCurve();
   const { toCurve } = useCameraMap();

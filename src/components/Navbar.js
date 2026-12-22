@@ -5,6 +5,7 @@ import { useState, useRef } from 'react';
 import { gsap, useGSAP } from '../lib/gsapCore';
 import { Sun, Moon, Globe, Menu, X, Github, Linkedin, Mail } from 'lucide-react'; // Importei os ícones sociais
 import { useSettings } from '../context/SettingsContext';
+import { useJourney } from '../store/journey';
 import Kamon from './Kamon';
 import Sensu, { sensuStep } from './Sensu';
 import QualityPicker from './QualityPicker';
@@ -24,6 +25,11 @@ export default function Navbar() {
     { name: currentData.nav.certificates, path: '/certificates' },
     { name: currentData.nav.contact, path: '/#contato' },
   ];
+
+  // Na home a marca acompanha a rolagem: Início no topo, Contato no fim e nenhum dos dois no meio
+  // (ali quem diz onde se está é o trilho de seções)
+  const spot = useJourney((s) => ({ hero: '/', contato: '/#contato' })[s.section]);
+  const isCurrent = (path) => path === (pathname === '/' ? spot : pathname);
 
   const resume = RESUME[language] ?? RESUME.pt;
 
@@ -100,9 +106,9 @@ export default function Navbar() {
           <div className="desktop-menu" style={{ alignItems: 'center', gap: '30px' }}>
             <div style={{ display: 'flex', gap: '20px' }}>
               {links.map((link) => (
-                <Link key={link.path} href={link.path} style={{ position: 'relative', color: pathname === link.path ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
+                <Link key={link.path} href={link.path} style={{ position: 'relative', color: isCurrent(link.path) ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
                   {link.name}
-                  {pathname === link.path && (
+                  {isCurrent(link.path) && (
                     <div className="nav-underline" style={{ position: 'absolute', bottom: '-5px', left: 0, width: '100%', height: '2px', background: 'var(--accent)' }} />
                   )}
                 </Link>
@@ -111,8 +117,8 @@ export default function Navbar() {
             </div>
             <div className="nav-tools">
               <button onClick={toggleLanguage} style={btnStyle} aria-label={languageLabel} title={languageLabel}><Globe size={20} /><span style={{fontSize: '0.8rem', fontWeight: 'bold'}}>{language.toUpperCase()}</span></button>
+              {/* Só aparece com o som ligado: desligar fica a um clique (ligar é no painel de ajustes) */}
               <SoundToggle />
-              <QualityPicker />
               <PlayMenu />
               <button onClick={toggleTheme} style={btnStyle} aria-label={themeLabel} title={themeLabel}><span className="theme-icon" style={{ display: 'inline-flex' }}>{theme === 'night' ? <Sun size={20} /> : <Moon size={20} />}</span></button>
             </div>
@@ -144,7 +150,7 @@ export default function Navbar() {
                 href={link.path}
                 onClick={toggleMenu}
                 className="mobile-menu-link"
-                style={{ color: pathname === link.path ? 'var(--accent)' : 'var(--text-primary)' }}
+                style={{ color: isCurrent(link.path) ? 'var(--accent)' : 'var(--text-primary)' }}
               >
                 {link.name}
               </Link>
@@ -176,7 +182,7 @@ export default function Navbar() {
             {/* Gráficos, Famicom, foto e Pokémon: recolhidos, para o menu ser só o menu */}
             <details className="mobile-menu-more">
               <summary><span className="font-jp" lang="ja" aria-hidden="true">遊</span> {currentData.nav.extras}</summary>
-              <QualityPicker inline />
+              <QualityPicker />
               <PlayMenu inline onAction={toggleMenu} />
             </details>
             </div>

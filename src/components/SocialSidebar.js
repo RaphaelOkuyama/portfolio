@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { Github, Linkedin, Mail } from 'lucide-react';
 import { useEdgePiece } from '../lib/edgeGuard';
+import { useJourney } from '../store/journey';
 
 // "Email" (sem hífen), como antes: "E-mail" é o rótulo do campo do formulário de contato, e os dois
 // teriam o mesmo nome para leitores de tela
@@ -22,8 +23,10 @@ export default function SocialSidebar() {
 function Sidebar() {
   const ref = useRef(null);
   useEdgePiece(ref);
+  // No Contato os mesmos três links já estão na lista, grandes e com nome
+  const atContact = useJourney((s) => s.section === 'contato');
   return (
-    <div ref={ref} className="social-sidebar">
+    <div ref={ref} className={`social-sidebar${atContact ? ' is-idle' : ''}`}>
       {LINKS.map(({ label, href, Icon }) => (
         <a
           key={label}

@@ -30,8 +30,8 @@ export default function HomeSections({ icons }) {
   return (
     <>
       <AboutSection about={currentData.about} />
-      <ZenStack techData={currentData.techSection} icons={icons} />
       <EmakiProjects projects={currentData.projects} certificates={currentData.certificates} labels={currentData.projectsPage} />
+      <ZenStack techData={currentData.techSection} icons={icons} />
       <ExperienceSection
         experience={currentData.experience}
         education={currentData.education}

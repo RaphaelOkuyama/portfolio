@@ -38,8 +38,8 @@ export default function Home() {
   const sections = [
     { id: 'hero', kanji: '山', pt: 'Início', en: 'Top' },
     { id: 'about', kanji: '人', pt: pt.about.title, en: en.about.title },
-    { id: 'stack', kanji: '技', pt: pt.techSection.title, en: en.techSection.title },
     { id: 'projects', kanji: '作', pt: pt.projectsPage.title, en: en.projectsPage.title },
+    { id: 'stack', kanji: '技', pt: pt.techSection.title, en: en.techSection.title },
     { id: 'experience', kanji: '歩', pt: pt.experienceTitle, en: en.experienceTitle },
     { id: 'contato', kanji: '縁', pt: pt.contactPage.title, en: en.contactPage.title },
   ];

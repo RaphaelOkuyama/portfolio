@@ -90,13 +90,20 @@ test.describe('Qualidade automática', () => {
     await visited(page);
     await page.goto('/');
     // GPU boa e mouse: a cena começa sozinha, sem esperar interação
-    await expect(page.getByRole('button', { name: 'Gráficos: Alto (automático)' })).toBeVisible({ timeout: 15_000 });
-    await page.getByRole('button', { name: /Gráficos: Alto/ }).click();
-    await expect(page.locator('.quality-auto')).toBeVisible();
-    await page.getByRole('radio', { name: /Médio/ }).click();
-    await expect(page.getByRole('button', { name: 'Gráficos: Médio' })).toBeVisible();
+    await expect(loader(page)).toHaveCount(0, { timeout: 10_000 });
+    const settings = page.getByRole('button', { name: /^Ajustes/ });
+    const group = page.getByRole('radiogroup', { name: /Gráficos/ });
+    const automatic = page.getByText('Escolhido automaticamente');
+    await settings.click();
+    await expect(group.getByRole('radio', { name: 'Alto' })).toHaveAttribute('aria-checked', 'true', { timeout: 15_000 });
+    await expect(automatic).toBeVisible();
+    await group.getByRole('radio', { name: 'Médio' }).click();
+    await expect(automatic).toHaveCount(0);
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Gráficos: Médio' })).toBeVisible({ timeout: 15_000 });
+    await expect(loader(page)).toHaveCount(0, { timeout: 10_000 });
+    await settings.click();
+    await expect(group.getByRole('radio', { name: 'Médio' })).toHaveAttribute('aria-checked', 'true', { timeout: 15_000 });
+    await expect(automatic).toHaveCount(0);
   });
 });
 
@@ -105,17 +112,21 @@ test.describe('Som ambiente', () => {
     const errors = collectConsoleErrors(page);
     await visited(page);
     await page.goto('/');
-    const on = page.getByRole('button', { name: 'Ligar o som ambiente' }).first();
-    await expect(on).toHaveAttribute('aria-pressed', 'false');
     // Os botões vêm prontos do servidor: o clique só vale depois que o React assume a página (e tira o overlay)
     await expect(loader(page)).toHaveCount(0, { timeout: 10_000 });
+    // Desligado, o som não ocupa lugar na barra: liga-se no painel de ajustes
+    const inBar = page.locator('.nav-tools > .sound-toggle');
+    await expect(inBar).toBeHidden();
+    await page.getByRole('button', { name: /^Ajustes/ }).click();
+    const on = page.locator('.play-pop').getByRole('button', { name: 'Ligar o som ambiente' });
+    await expect(on).toHaveAttribute('aria-pressed', 'false');
     await on.click();
     // O código do som só baixa no primeiro clique: com a suíte em paralelo pode demorar
-    const off = page.getByRole('button', { name: 'Desligar o som ambiente' }).first();
-    await expect(off).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
+    await expect(inBar).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
+    await expect(inBar).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('oku-sound'))).toBe('on');
-    await off.click();
-    await expect(page.getByRole('button', { name: 'Ligar o som ambiente' }).first()).toBeVisible();
+    await inBar.click();
+    await expect(inBar).toBeHidden();
     expect(await page.evaluate(() => localStorage.getItem('oku-sound'))).toBe('off');
     expect(errors).toEqual([]);
   });

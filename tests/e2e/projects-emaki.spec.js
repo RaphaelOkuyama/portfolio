@@ -256,6 +256,12 @@ test.describe('Página /projects (作)', () => {
     await expect(page.locator('.pj-subtitle a')).toHaveAttribute('href', 'https://github.com/RaphaelOkuyama');
   });
 
+  test('app de celular mostra três telas na capa, não um pedaço de uma', async ({ page }) => {
+    await page.goto('/projects');
+    const fit = page.locator('.pj-card', { hasText: 'FIT.AI' }).filter({ visible: true });
+    await expect(fit.locator('.pj-thumb.is-phones img')).toHaveCount(3);
+  });
+
   test('o cartão inteiro abre o projeto e os links externos continuam clicáveis', async ({ page }) => {
     await page.goto('/projects');
     await expect(page.locator('[data-loader="enso"]')).toHaveCount(0, { timeout: 10_000 });

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowDown, Github, Globe, Play } from 'lucide-react';
-import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap';
+import { gsap, useGSAP } from '../../lib/gsap';
 import { useSettings } from '../../context/SettingsContext';
 import { kanjiNumber } from '../../lib/kanji';
 import { EcgDiagram } from './Ecg';
@@ -43,8 +43,7 @@ function magnetize(scope) {
   return () => cleanups.forEach((fn) => fn());
 }
 
-// 作 Estudo de caso do projeto: título e capa lado a lado sobre a cena, faixa de stack em marquee,
-// seções numeradas e o próximo projeto em destaque no fim do rolo
+// 作 Estudo de caso do projeto: título e capa lado a lado sobre a cena, seções numeradas e o próximo projeto em destaque no fim do rolo
 export default function ProjectCase({ slug }) {
   const router = useRouter();
   const { currentData, language } = useSettings();
@@ -71,7 +70,7 @@ export default function ProjectCase({ slug }) {
   useGSAP(() => {
     if (!project) return undefined;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const cleanups = [magnetize(rootRef.current)];
+    const releaseMagnets = magnetize(rootRef.current);
 
     // Linha de leitura: tinta descendo pela lateral conforme o scroll
     gsap.fromTo('.case-progress span', { scaleY: 0 }, {
@@ -79,27 +78,10 @@ export default function ProjectCase({ slug }) {
       scrollTrigger: { trigger: rootRef.current, start: 'top top', end: 'bottom bottom', scrub: 0.3 },
     });
 
-    // Stack em marquee: anda sozinha e acelera com a velocidade do scroll
-    const track = rootRef.current.querySelector('.case-marquee-track');
-    if (track && !reduced) {
-      const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: 'none', repeat: -1 });
-      const boost = gsap.quickTo(loop, 'timeScale', { duration: 0.6, ease: 'power2.out' });
-      ScrollTrigger.create({
-        trigger: '.case-marquee',
-        start: 'top bottom',
-        end: 'bottom top',
-        onUpdate: (self) => {
-          const v = self.getVelocity() / 300;
-          boost(gsap.utils.clamp(-4, 4, v === 0 ? 1 : 1 + Math.abs(v)) * (v < 0 ? -1 : 1));
-        },
-      });
-      cleanups.push(() => loop.kill());
-    }
-
     // Movimento reduzido: o vídeo da capa fica parado no primeiro quadro (o pôster)
     if (reduced) rootRef.current.querySelectorAll('video').forEach((video) => video.pause());
 
-    if (reduced) return () => cleanups.forEach((fn) => fn());
+    if (reduced) return releaseMagnets;
 
     // Vindo de um painel do emakimono: numeral e título chegam voando do painel (lib/panelMorph)
     const morph = takeMorph(slug);
@@ -158,7 +140,7 @@ export default function ProjectCase({ slug }) {
     return () => {
       cancelAnimationFrame(landing);
       if (morph) returnMorph(morph);
-      cleanups.forEach((fn) => fn());
+      releaseMagnets();
     };
   }, { scope: rootRef, dependencies: [slug, Boolean(project)], revertOnUpdate: true });
 
@@ -175,8 +157,6 @@ export default function ProjectCase({ slug }) {
   // Uma imagem só já é a capa
   const hasGallery = project.images?.length > 1;
   const status = project.deployLink ? labels.statusLive : labels.statusCode;
-  // Duas cópias da stack para o marquee dar a volta sem emenda
-  const marquee = [...project.stack, ...project.stack];
   // Seções numeradas na ordem em que aparecem (o caso e a galeria só existem em alguns projetos)
   const order = ['overview', project.caseStudy && 'case', hasGallery && 'gallery', project.features?.length > 0 && 'features'].filter(Boolean);
   const num = (id) => pad(order.indexOf(id) + 1);
@@ -270,17 +250,6 @@ export default function ProjectCase({ slug }) {
         </div>
       </header>
 
-      {/* Stack: lista acessível + faixa em movimento só visual */}
-      <section className="case-marquee" aria-hidden="true">
-        <div className="case-marquee-track" aria-hidden="true">
-          {marquee.map((tech, i) => (
-            <span key={`${tech}-${i}`} className={i % 2 ? 'is-outline' : undefined}>
-              {tech}<i className="font-jp">・</i>
-            </span>
-          ))}
-        </div>
-      </section>
-
       <div className="case-paper">
         <section className="case-section case-wrap">
           <div className="case-section-head">
@@ -292,7 +261,7 @@ export default function ProjectCase({ slug }) {
             {paragraphs.map((text) => (
               <p key={text.slice(0, 32)} className="case-reveal">{text}</p>
             ))}
-            {/* A stack parada e legível, em camadas (a faixa acima é só o movimento) */}
+            {/* A stack em camadas */}
             <dl className="case-stack case-reveal" aria-label={labels.techs}>
               {groupStack(project.stack, project.type).map(({ layer, items }) => (
                 <div key={layer}>
