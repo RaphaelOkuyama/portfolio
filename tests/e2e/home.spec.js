@@ -62,6 +62,18 @@ test.describe('Idioma', () => {
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       await expect(page.locator('#hero .hero-available')).toHaveText(/^Available for/, { useInnerText: true });
     });
+
+    test('nenhum bloco é refeito na hidratação (React #418)', async ({ page }) => {
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(`${page.url()} ${e.message}`));
+      for (const path of ['/', '/projects', '/projects/imacardios', '/certificates', '/bastidores']) {
+        await page.goto(path);
+        // O rodapé é o último bloco a hidratar: o relógio só anda depois dele
+        await expect(page.locator('[data-clock="tokyo"]')).not.toHaveText('--:--');
+        await expect(page.locator('.sf-lead')).toHaveText('Thanks for walking deep into the mountain with me.');
+      }
+      expect(errors).toEqual([]);
+    });
   });
 });
 

@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { createContext, useContext, useState, useEffect, useSyncExternalStore } from 'react';
 import { resumeData } from '../data/resume';
 import { normalizeTheme } from '../lib/palette';
 import { LANG_KEY } from '../lib/themeBoot';
@@ -15,8 +15,32 @@ function applyTheme(theme) {
   }
 }
 
+// Idioma: quem manda é o data-language do <html>, que o script do <head> escreve antes da hidratação
+// (o salvo ou o do navegador). Com useSyncExternalStore cada bloco em <Suspense> hidrata no português
+// do servidor e só então troca; num estado do React, os que hidratavam por último já achavam 'en' e
+// eram refeitos do zero (erro #418)
+const languageListeners = new Set();
+const subscribeLanguage = (listener) => {
+  languageListeners.add(listener);
+  return () => languageListeners.delete(listener);
+};
+const readLanguage = () => (document.documentElement.getAttribute('data-language') === 'en' ? 'en' : 'pt');
+const serverLanguage = () => 'pt';
+
+// Alternar idioma: a escolha fica salva para a próxima visita. Leitores de tela e tradutores seguem o lang
+function toggleLanguage() {
+  const next = readLanguage() === 'pt' ? 'en' : 'pt';
+  try {
+    localStorage.setItem(LANG_KEY, next);
+  } catch {
+    // Storage bloqueado: o idioma só não persiste
+  }
+  document.documentElement.lang = next === 'pt' ? 'pt-BR' : 'en';
+  document.documentElement.setAttribute('data-language', next);
+  languageListeners.forEach((notify) => notify());
+}
+
 export function SettingsProvider({ children }) {
-  const [language, setLanguage] = useState('pt');
   const [theme, setTheme] = useState('night');
 
   // Alternar 昼/夜
@@ -25,25 +49,6 @@ export function SettingsProvider({ children }) {
     setTheme(next);
     applyTheme(next);
   };
-
-  // Alternar idioma: a escolha fica salva para a próxima visita
-  const toggleLanguage = () => {
-    setLanguage((prev) => {
-      const next = prev === 'pt' ? 'en' : 'pt';
-      try {
-        localStorage.setItem(LANG_KEY, next);
-      } catch {
-        // Storage bloqueado: o idioma só não persiste
-      }
-      return next;
-    });
-  };
-
-  // Idioma decidido pelo script do <head> (salvo ou o do navegador)
-  useEffect(() => {
-    const initial = document.documentElement.getAttribute('data-language');
-    if (initial === 'en' || initial === 'pt') setLanguage(initial);
-  }, []);
 
   // Carregar preferência salva (aceita valores antigos 'dark'/'light')
   useEffect(() => {
@@ -58,27 +63,14 @@ export function SettingsProvider({ children }) {
     applyTheme(initial);
   }, []);
 
-  // Leitores de tela e tradutores seguem o idioma escolhido. Na primeira passada o estado ainda é
-  // o 'pt' do servidor: escrever aqui trocava o <html lang> do script do <head> (ex.: 'en') por
-  // pt-BR e de volta, repintando o texto da hero (o LCP ia para depois da hidratação)
-  const synced = useRef(false);
-  useEffect(() => {
-    if (!synced.current) {
-      synced.current = true;
-      if (document.documentElement.getAttribute('data-language') !== language) return;
-    }
-    document.documentElement.lang = language === 'pt' ? 'pt-BR' : 'en';
-    document.documentElement.setAttribute('data-language', language);
-  }, [language]);
-
-  // Dados atuais baseados no idioma
-  const currentData = resumeData[language];
-
   return (
-    <SettingsContext.Provider value={{ language, toggleLanguage, theme, toggleTheme, currentData }}>
+    <SettingsContext.Provider value={{ theme, toggleTheme }}>
       {children}
     </SettingsContext.Provider>
   );
 }
 
-export const useSettings = () => useContext(SettingsContext);
+export const useSettings = () => {
+  const language = useSyncExternalStore(subscribeLanguage, readLanguage, serverLanguage);
+  return { ...useContext(SettingsContext), language, toggleLanguage, currentData: resumeData[language] };
+};

@@ -110,6 +110,11 @@ export default function Footer() {
       ease: 'power4.out',
       scrollTrigger: { trigger: '.sf-wordmark', start: 'top 92%' },
     });
+  }, { scope: rootRef });
+
+  // À parte, porque a frase muda com o idioma (o <p> tem key: as linhas picadas saem com ele)
+  useGSAP(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     // aria: 'none': aria-label é proibido em <p>; as linhas continuam legíveis como texto
     const lead = SplitText.create('.sf-lead', { type: 'lines', mask: 'lines', linesClass: 'sf-lead-line', aria: 'none' });
     gsap.from(lead.lines, {
@@ -120,7 +125,7 @@ export default function Footer() {
       scrollTrigger: { trigger: '.sf-lead', start: 'top 90%' },
     });
     return () => lead.revert();
-  }, { scope: rootRef });
+  }, { scope: rootRef, dependencies: [t.lead], revertOnUpdate: true });
 
   return (
     <>
@@ -129,7 +134,7 @@ export default function Footer() {
     <footer ref={rootRef} className="site-footer">
       <div className="sf-inner container">
         <div className="sf-top">
-          <p className="sf-lead">{t.lead}</p>
+          <p key={t.lead} className="sf-lead">{t.lead}</p>
           <button type="button" className="sf-top-btn" onClick={scrollToTop}>
             <span className="sf-top-icon" aria-hidden="true"><ArrowUp size={18} /></span>
             {t.top}
