@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import { Lock } from 'lucide-react';
-import { EcgMark } from './Ecg';
 
 const host = (url) => {
   try {
@@ -21,21 +20,12 @@ function BrowserBar({ address }) {
 }
 
 export function hasCover(project) {
-  return project.slug === 'imacardios' || project.endpoints?.length > 0 || project.images?.length > 0;
+  return project.endpoints?.length > 0 || project.images?.length > 0;
 }
 
-// Capa do estudo de caso, logo depois do topo: o produto aparece no primeiro scroll (antes a
-// primeira imagem só vinha na galeria, no fim). Print de site numa janela de navegador, telas de
-// celular lado a lado, o ECG da IMACARDIOS (produto privado) ou, nas APIs sem tela, as rotas
+// Capa do estudo de caso, no topo ao lado do título: o produto aparece na primeira tela. Print ou
+// vídeo numa janela de navegador, telas de celular lado a lado ou, nas APIs sem tela, as rotas
 export default function ProjectCover({ project, labels }) {
-  if (project.slug === 'imacardios') {
-    return (
-      <figure className="case-cover is-ecg">
-        <div className="case-cover-paper" aria-hidden="true"><EcgMark /></div>
-      </figure>
-    );
-  }
-
   if (project.endpoints?.length) {
     return (
       <figure className="case-cover is-api">
@@ -93,7 +83,7 @@ export default function ProjectCover({ project, labels }) {
               aria-label={cover.alt}
             />
           ) : (
-            <Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 1240px) 92vw, 1100px" priority />
+            <Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 1100px) 92vw, 640px" priority />
           )}
         </div>
       </div>

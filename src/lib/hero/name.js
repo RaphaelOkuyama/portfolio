@@ -1,4 +1,4 @@
-// Ciclo do nome japonês acima do título do hero (ScrambleText): katakana → hiragana → katakana...
+// Troca do nome japonês acima do título do hero (ScrambleText), uma vez: katakana → hiragana → katakana
 
 // Caracteres (katakana de meia largura, para o texto não estourar a largura) que "embaralham" durante a troca
 export const SCRAMBLE_CHARS = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ';

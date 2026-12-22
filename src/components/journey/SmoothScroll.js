@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
@@ -7,7 +7,6 @@ import { gsap, ScrollTrigger } from '../../lib/gsap';
 import { journeyStore, useJourney } from '../../store/journey';
 import { setLenis } from '../../lib/scroll';
 import { feedScrollVelocity } from '../../lib/journey/wind';
-import { SCENE_WAIT_MAX_MS } from '../../lib/loader';
 
 function nativeProgress() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -24,16 +23,6 @@ export default function SmoothScroll() {
   const native = reducedMotion || lite;
   const loaderDone = useJourney((s) => s.loaderDone);
   const pathname = usePathname();
-  // Ensō pulado com a cena compilando: a home só rola com ela pronta (rolar antes levava a câmera
-  // por uma montanha ainda compilando). Com teto, para nunca prender a página
-  const [waitOver, setWaitOver] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setWaitOver(true), SCENE_WAIT_MAX_MS);
-    return () => clearTimeout(id);
-  }, []);
-  // holdScroll: o ensō saiu com a cena (com placa de vídeo) ainda compilando (ver EnsoLoader)
-  const waiting = useJourney((s) => s.holdScroll && !s.sceneReady);
-  const locked = !loaderDone || (pathname === '/' && waiting && !waitOver);
   const lenisRef = useRef(null);
 
   useEffect(() => {
@@ -88,17 +77,19 @@ export default function SmoothScroll() {
     };
   }, []);
 
-  // Enquanto o ensō carrega (e, na primeira visita à home, até a cena ficar pronta), a página não rola
+  // Enquanto o ensō carrega, a página não rola
   useEffect(() => {
-    document.documentElement.classList.toggle('is-loading', locked);
+    document.documentElement.classList.toggle('is-loading', !loaderDone);
     const lenis = lenisRef.current;
     if (!lenis) return;
-    if (locked) lenis.stop();
-    else lenis.start();
-  }, [locked, native]);
+    if (loaderDone) lenis.start();
+    else lenis.stop();
+  }, [loaderDone, native]);
 
   // Troca de rota: recalcula os triggers da página nova e vai ao topo,
-  // ou à âncora da URL (ex.: /#contato) depois que o pin mediu a página
+  // ou à âncora da URL (ex.: /#contato) depois que o pin mediu a página.
+  // Na chegada ao site não vai ao topo: em rede lenta a pessoa já pode ter rolado antes do JavaScript
+  const shownPath = useRef(pathname);
   useEffect(() => {
     const scrollTo = (y) => {
       const lenis = lenisRef.current;
@@ -112,6 +103,8 @@ export default function SmoothScroll() {
       ScrollTrigger.refresh();
       const hash = window.location.hash.slice(1);
       const target = hash ? document.getElementById(hash) : null;
+      if (!target && shownPath.current === pathname) return;
+      shownPath.current = pathname;
       scrollTo(target ? target.getBoundingClientRect().top + window.scrollY : 0);
     });
     return () => cancelAnimationFrame(id);

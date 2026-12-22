@@ -51,23 +51,25 @@ test.describe('Painel do emakimono vira o topo do projeto', () => {
     const panel = page.locator('.emaki-panel').nth(1);
     const title = await panel.locator('.emaki-title').textContent();
     await panel.click();
-    await expect(page).toHaveURL(/\/projects\/saeko-artes$/);
+    await expect(page).toHaveURL(/\/projects\/predictiq$/);
     const morph = await page.evaluate(() => window.__morph);
     // O título em voo existiu na home e continuou na página do projeto (sem corte)
     expect(morph.some((m) => m.path === '/' && m.text === title)).toBe(true);
-    expect(morph.some((m) => m.path === '/projects/saeko-artes')).toBe(true);
+    expect(morph.some((m) => m.path === '/projects/predictiq')).toBe(true);
     await expect(page.locator('.emaki-morph')).toHaveCount(0, { timeout: 5_000 });
-    // Pousou: o título real está inteiro (sem SplitText) e visível
+    // Pousou: o título real está inteiro e visível
     await expect(page.locator('.case-title')).toHaveText(title);
     await expect(page.locator('.case-title')).toHaveCSS('opacity', '1');
-    await expect(page.locator('.case-title .case-word')).toHaveCount(0);
     await expect(page.locator('.case-kanji')).toHaveCSS('opacity', '0.55');
     expect(errors).toEqual([]);
   });
 
-  test('abrir o projeto direto mantém a entrada letra a letra', async ({ page }) => {
+  test('abrir o projeto direto: o topo assenta inteiro, sem picar o título em letras', async ({ page }) => {
     await page.goto('/projects/saeko-artes');
-    await expect(page.locator('.case-title .case-word').first()).toBeAttached();
+    await expect(loader(page)).toHaveCount(0, { timeout: 10_000 });
+    await expect(page.locator('.case-title')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.case-cover')).toHaveCSS('opacity', '1');
+    expect(await page.locator('.case-title').evaluate((el) => el.querySelectorAll('div').length)).toBe(0);
     await expect(page.locator('.emaki-morph')).toHaveCount(0);
   });
 

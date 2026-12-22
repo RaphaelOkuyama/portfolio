@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { Layout, Server, Code, Database, ChevronDown, GitBranch, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Layout, Server, Code, Database, ChevronDown, GitBranch, ShieldCheck, ArrowRight, Download } from 'lucide-react';
 import { profile, resumeData } from '../data/resume';
+import { RESUME } from '../lib/site';
 import HeroMotion from '../components/hero/HeroMotion';
 import HomeSections from '../components/HomeSections';
 import Lang from '../components/Lang';
@@ -50,7 +51,7 @@ export default function Home() {
         {/* Bloco do texto à esquerda (o torii fica no terço direito da cena). As pétalas evitam este
             retângulo (ver HeroMotion e FallingLeaves) */}
         <div className="hero-copy">
-          {/* Assinatura japonesa pequena (decorativa, cicla katakana ↔ hiragana) acima do nome */}
+          {/* Assinatura japonesa pequena (decorativa, passa uma vez pelo hiragana) acima do nome */}
           <p className="hero-name-jp font-jp" lang="ja" aria-hidden="true">{profile.nameKatakana}</p>
           {/* 奥山 em pé ao lado do nome, como um selo: a montanha que dá nome ao site */}
           <div className="hero-lockup">
@@ -81,6 +82,11 @@ export default function Home() {
             <Link href="/#contato" className="hero-cta">
               <Lang pt={pt.hero.ctaContact} en={en.hero.ctaContact} />
             </Link>
+            {[['pt', pt], ['en', en]].map(([lang, data]) => (
+              <a key={lang} data-lang={lang} href={RESUME[lang].href} download={RESUME[lang].filename} className="hero-cta">
+                <Download size={18} aria-hidden="true" /> {data.hero.ctaResume}
+              </a>
+            ))}
           </div>
           <p className="hero-available">
             <Lang

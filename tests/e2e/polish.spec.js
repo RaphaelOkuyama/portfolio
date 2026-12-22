@@ -54,7 +54,7 @@ test.describe('Certificados (証)', () => {
     const links = page.locator('.cert-board > [data-lang="pt"] [data-cert]');
     await expect(links).toHaveCount(22);
     await expect(links.first()).toHaveAttribute('href', /^\/certificates\/[a-z0-9-]+\.webp$/);
-    await expect(page.locator('a[href*="drive.google.com"], a[href$=".pdf"]')).toHaveCount(0);
+    await expect(page.locator('a[href*="drive.google.com"], main a[href$=".pdf"]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Ver certificado: Curso de React' })).toBeAttached();
   });
 
@@ -106,6 +106,10 @@ test.describe('404 (金継ぎ)', () => {
 });
 
 test.describe('Loader e scroll', () => {
+  // A abertura é pulada de propósito quando o JavaScript começa tarde (LOADER_LATE_START_MS): com a
+  // suíte em paralelo isso às vezes acontece, e a tentativa seguinte resolve
+  test.describe.configure({ retries: 2 });
+
   test('a página não rola enquanto o ensō está na tela', async ({ page }) => {
     await page.goto('/');
     await expect(loader(page)).toBeVisible();

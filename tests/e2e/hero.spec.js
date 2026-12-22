@@ -11,7 +11,7 @@ test('o h1 mostra o nome latino fixo', async ({ page }) => {
   await expect(page.locator('.hero-name-jp')).toHaveAttribute('aria-hidden', 'true');
 });
 
-test('o nome japonês cicla katakana → hiragana → katakana, e o latino não muda', async ({ page }) => {
+test('o nome japonês passa uma vez pelo hiragana e volta ao katakana, e o latino não muda', async ({ page }) => {
   await page.goto('/');
   const jp = page.locator('.hero-name-jp');
   await expect(jp).toHaveText(HIRAGANA, { timeout: 15_000 });
@@ -19,6 +19,9 @@ test('o nome japonês cicla katakana → hiragana → katakana, e o latino não 
   expect(box.width).toBeLessThanOrEqual(page.viewportSize().width);
   await expect(page.locator('.hero-name')).toHaveText(LATIN);
   await expect(jp).toHaveText(KATAKANA, { timeout: 15_000 });
+  // Uma vez só: passado mais um intervalo inteiro, continua no katakana
+  await page.waitForTimeout(5_500);
+  await expect(jp).toHaveText(KATAKANA);
 });
 
 test.describe('com prefers-reduced-motion', () => {

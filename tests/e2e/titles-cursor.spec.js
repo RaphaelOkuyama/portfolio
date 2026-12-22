@@ -34,20 +34,25 @@ test.describe('Nome dos projetos', () => {
     });
   }
 
-  test('com a animação, as palavras do título ficam inteiras e com folga para as pernas das letras', async ({ page }) => {
+  test('nenhuma palavra do título é partida entre letras em 320px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/projects/imacardios');
     await waitLoader(page);
-    const masks = page.locator('.case-title .case-word-mask');
-    await expect(masks.first()).toBeAttached();
-    // Folga embaixo para g, p, y (antes a máscara cortava rente à letra)
-    const padBottom = await masks.first().evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom));
-    expect(padBottom).toBeGreaterThan(4);
-    // Cada palavra numa linha só: nunca partida entre letras (IMACA / RDIOS)
-    const broken = await page.locator('.case-title .case-word').evaluateAll((words) =>
-      words.filter((w) => new Set([...w.children].map((c) => Math.round(c.getBoundingClientRect().top))).size > 1).map((w) => w.textContent));
-    expect(broken).toEqual([]);
     await expect(page.locator('h1')).toHaveText('IMACARDIOS: Telemedicina e Telelaudos');
+    const broken = await page.locator('.case-title').evaluate((title) => {
+      const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+      const out = [];
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const word of node.data.matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1) out.push(word[0]);
+        }
+      }
+      return out;
+    });
+    expect(broken).toEqual([]);
   });
 
   test('o título do próximo projeto termina sem recorte', async ({ page }) => {

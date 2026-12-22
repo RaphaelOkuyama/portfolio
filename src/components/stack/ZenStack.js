@@ -88,7 +88,7 @@ export default function ZenStack({ techData, icons }) {
 
   return (
     <Section id="stack" ref={rootRef} className="zen-section">
-      <StationSign id="stack" kanji="技" title={techData.title} tate="技術" />
+      <StationSign id="stack" kanji="技" title={techData.title} />
       <p className="zen-hint">{techData.hint}</p>
 
       {/* No celular .zen-stones e .zen-panels somem do layout (display: contents) e cada painel

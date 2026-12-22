@@ -1,5 +1,6 @@
 'use client';
 import { useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import { Github, Linkedin, Mail } from 'lucide-react';
 import { useEdgePiece } from '../lib/edgeGuard';
 
@@ -13,7 +14,12 @@ const LINKS = [
 
 // Atalhos sociais fixos no canto (só no desktop). O conteúdo deixa a borda livre para eles
 // (--edge-clear) e, sobre o rolo do emakimono e o rodapé (que já tem os mesmos links), eles somem
+// Só na home: nas páginas internas ela disputava a borda com o conteúdo, e o rodapé já tem os links
 export default function SocialSidebar() {
+  return usePathname() === '/' ? <Sidebar /> : null;
+}
+
+function Sidebar() {
   const ref = useRef(null);
   useEdgePiece(ref);
   return (

@@ -3,7 +3,7 @@ import { buildNameSequence, SCRAMBLE_CHARS, NAME_HOLD_SECONDS, NAME_SCRAMBLE_SEC
 import { profile } from '../../src/data/resume';
 
 describe('buildNameSequence', () => {
-  it('cicla hiragana → katakana, sem passar pelo latino', () => {
+  it('passa pelo hiragana e volta ao katakana, sem passar pelo latino', () => {
     expect(buildNameSequence(profile)).toEqual([
       'らふぁえる のぶゆき はが おくやま',
       'ラファエル ノブユキ ハガ オクヤマ',
@@ -12,7 +12,7 @@ describe('buildNameSequence', () => {
 });
 
 describe('constantes', () => {
-  it('tempos do ciclo', () => {
+  it('tempos da troca', () => {
     expect(NAME_HOLD_SECONDS).toBe(3.5);
     expect(NAME_SCRAMBLE_SECONDS).toBe(1.4);
   });

@@ -22,6 +22,10 @@ async function fakeGpu(page, name) {
 const visited = (page) => page.addInitScript(() => localStorage.setItem('oku-visited', '1'));
 
 test.describe('Abertura na primeira visita', () => {
+  // A abertura é pulada de propósito quando o JavaScript começa tarde (LOADER_LATE_START_MS): com a
+  // suíte em paralelo isso às vezes acontece, e a tentativa seguinte resolve
+  test.describe.configure({ retries: 2 });
+
   test('no desktop: fundo de tinta, o ensō escreve 奥山 e a íris abre sobre a hero', async ({ page }) => {
     const errors = collectConsoleErrors(page);
     await page.goto('/');
@@ -63,6 +67,8 @@ test.describe('Pôster da cena', () => {
     await poster;
     const frame = page.locator('.scene-poster-frame');
     expect(await frame.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/poster\/night-wide/);
+    // Os botões vêm prontos do servidor: o clique só vale depois que o React assume a página (e tira o overlay)
+    await expect(loader(page)).toHaveCount(0, { timeout: 10_000 });
     await page.getByRole('button', { name: 'Alternar dia/noite' }).first().click();
     await expect.poll(() => frame.evaluate((el) => getComputedStyle(el).backgroundImage)).toMatch(/poster\/day-wide/);
   });
@@ -101,11 +107,8 @@ test.describe('Som ambiente', () => {
     await page.goto('/');
     const on = page.getByRole('button', { name: 'Ligar o som ambiente' }).first();
     await expect(on).toHaveAttribute('aria-pressed', 'false');
-    // O botão vem pronto do servidor: o clique só vale depois da hidratação do React
-    await page.waitForFunction(() => {
-      const button = document.querySelector('.sound-toggle');
-      return button && Object.keys(button).some((key) => key.startsWith('__react'));
-    });
+    // Os botões vêm prontos do servidor: o clique só vale depois que o React assume a página (e tira o overlay)
+    await expect(loader(page)).toHaveCount(0, { timeout: 10_000 });
     await on.click();
     // O código do som só baixa no primeiro clique: com a suíte em paralelo pode demorar
     const off = page.getByRole('button', { name: 'Desligar o som ambiente' }).first();

@@ -95,7 +95,7 @@ export default function ExperienceSection({ experience, education, labels, title
 
   return (
     <Section id="experience" ref={rootRef} className="exp-section">
-      <StationSign id="experience" kanji="歩" title={title} tate="経歴" />
+      <StationSign id="experience" kanji="歩" title={title} />
 
       <div ref={timelineRef} className="exp-timeline">
         {brushHeight > 0 && (

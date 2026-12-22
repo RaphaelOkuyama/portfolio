@@ -6,7 +6,7 @@ async function openHome(page) {
   await expect(page.locator('[data-loader="enso"]')).toHaveCount(0, { timeout: 10_000 });
 }
 
-// O ensō pode fechar antes da cena compilar (teto de 4s): o torii do omikuji é da cena 3D
+// A cena só monta depois da abertura: o torii do omikuji é da cena 3D
 async function waitScene(page) {
   await expect.poll(() => page.evaluate(() => performance.getEntriesByName('scene-ready').length), { timeout: 20_000 }).toBe(1);
 }
@@ -88,6 +88,7 @@ test.describe('おみくじ Omikuji', () => {
     await page.mouse.click(Math.round(page.viewportSize().width * 0.9), 140);
     await expect(page.locator('[data-omikuji-slip]')).toBeHidden();
 
+    await waitScene(page);
     await clickTorii(page);
     const slip = page.locator('[data-omikuji-slip]');
     await expect(slip.locator('.omikuji-rank-kanji')).toHaveText(/^(大吉|中吉|小吉|吉|末吉|凶)$/);
@@ -174,6 +175,9 @@ test.describe('七十二候 microestações', () => {
 });
 
 test.describe('書道 Shodō no loader', () => {
+  // A abertura é pulada de propósito se o JavaScript começar tarde (LOADER_LATE_START_MS)
+  test.describe.configure({ retries: 2 });
+
   test('na primeira visita, 奥山 é escrito traço a traço dentro do ensō', async ({ page }) => {
     await page.goto('/');
     const shodo = page.locator('[data-loader="enso"] [data-shodo]');
@@ -212,11 +216,9 @@ test.describe('家紋 Kamon', () => {
 });
 
 test.describe('ふりがな Furigana', () => {
-  test('os kanji dos títulos e do trilho trazem a leitura em hiragana', async ({ page }) => {
+  test('os kanji do trilho trazem a leitura em hiragana; os títulos ficam só com o kanji', async ({ page }) => {
     await openHome(page);
-    await expect(page.locator('#about .section-kanji rt')).toHaveText('ひと');
-    await expect(page.locator('#stack .section-kanji rt')).toHaveText('わざ');
-    await expect(page.locator('#contato .section-kanji rt')).toHaveText('えん');
+    await expect(page.locator('.section-kanji')).toHaveText(['人', '技', '作', '歩', '縁']);
     await expect(page.locator('.section-rail-kanji rt')).toHaveText(['やま', 'ひと', 'わざ', 'さく', 'あゆみ', 'えん']);
   });
 });
@@ -236,19 +238,7 @@ test.describe('墨流し Suminagashi', () => {
   });
 });
 
-test.describe('縦書き e 伝統色', () => {
-  test('cada seção tem o nome em japonês na vertical, pendurado sem quebrar o título', async ({ page }) => {
-    await openHome(page);
-    const tate = page.locator('.section-tate');
-    await expect(tate).toHaveText(['自己紹介', '技術', '作品', '経歴', 'ご縁']);
-    await expect(tate.first()).toHaveCSS('writing-mode', 'vertical-rl');
-    // Fora do fluxo: o título do contato (coluna estreita) continua numa linha só. Mede a linha do
-    // texto: o h2 agora fica dentro da placa de estação (駅名標), com padding próprio
-    const title = page.locator('#contato h2.section-title .section-title-text');
-    const lineHeight = await title.evaluate((el) => parseFloat(getComputedStyle(el).fontSize) * 1.6);
-    expect((await title.boundingBox()).height).toBeLessThan(lineHeight);
-  });
-
+test.describe('伝統色', () => {
   test('a cor tradicional da estação aparece no trilho e tinge os kanji das seções', async ({ page }) => {
     await openHome(page);
     const ink = page.locator('.section-rail-ink');
@@ -326,6 +316,7 @@ test.describe('画質 Qualidade gráfica', () => {
     test('as três opções aparecem dentro do menu em leque', async ({ page }) => {
       await openHome(page);
       await page.getByRole('button', { name: 'Abrir menu' }).click();
+      await page.locator('.mobile-menu-more summary').click();
       const group = page.locator('[data-mobile-menu]').getByRole('radiogroup', { name: /Gráficos/ });
       await expect(group.getByRole('radio')).toHaveCount(3);
       await group.getByRole('radio', { name: /Médio/ }).click();

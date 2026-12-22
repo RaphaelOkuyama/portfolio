@@ -1,16 +1,11 @@
-'use client';
-import { useSettings } from '../../context/SettingsContext';
 import { stationFor } from '../../lib/stations';
-import Ruby from '../Ruby';
-import Tate from '../Tate';
 
 // 丁石: o título de cada seção ao lado de um marco de pedra dos caminhos de peregrinação, com quantos
-// chō faltam até o santuário (o Contato é o 奥の院, o fim do caminho). O h2 é o mesmo de antes;
-// data-station e .section-kanji continuam (o segredo do 技 escuta o kanji da Stack)
-export default function StationSign({ id, kanji, title, tate }) {
-  const { language } = useSettings();
+// chō faltam até o santuário (o Contato é o 奥の院, o fim do caminho). Dois sinais japoneses por
+// título, a pedra e o kanji: mais que isso competia com o próprio título.
+// data-station e .section-kanji são usados pelo segredo do 技, que escuta o kanji da Stack
+export default function StationSign({ id, kanji, title }) {
   const station = stationFor(id);
-  const left = station?.left?.[language] ?? station?.left?.pt;
 
   return (
     <div className="station" data-station={id}>
@@ -29,13 +24,10 @@ export default function StationSign({ id, kanji, title, tate }) {
           <span className="choishi-mark">{station.marker}</span>
         </p>
       ) : null}
-      <div className="station-text">
-        <h2 className="section-title">
-          <span className="section-kanji font-jp" aria-hidden="true"><Ruby>{kanji}</Ruby></span>
-          <span className="section-title-text">{title}<Tate>{tate}</Tate></span>
-        </h2>
-        {left ? <p className="choishi-left">{left}</p> : null}
-      </div>
+      <h2 className="section-title">
+        <span className="section-kanji font-jp" lang="ja" aria-hidden="true">{kanji}</span>
+        <span>{title}</span>
+      </h2>
     </div>
   );
 }

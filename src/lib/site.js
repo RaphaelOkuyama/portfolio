@@ -9,6 +9,12 @@ export const SOCIAL = {
   email: 'raphaelokuyama123@gmail.com',
 };
 
+// O currículo em cada idioma (menu, hero e Sobre)
+export const RESUME = {
+  pt: { href: '/curriculo.pdf', filename: 'Raphael_Okuyama_CV.pdf' },
+  en: { href: '/resume.pdf', filename: 'Raphael_Okuyama_Resume.pdf' },
+};
+
 // schema.org/Person: o Google liga o nome (e as grafias japonesas) aos perfis e à formação
 export function personJsonLd() {
   return {

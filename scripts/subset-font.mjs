@@ -7,6 +7,7 @@
 //   eles caíam nas fontes do sistema (no Android, gótica no lugar de mincho). Rode de novo ao
 //   escrever kanji novos: npm run font
 // - Zen Kaku Gothic New latina (texto corrido): conversa com o mincho e tem desenho japonês.
+// As duas vêm sem ā ē ī ō ū: scripts/font-macron.py compõe esses glifos em seguida
 import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 

@@ -1,12 +1,10 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useRef } from 'react';
 import { gsap, prepareStroke, strokeOffset, useGSAP } from '../lib/gsapCore';
 import { journeyStore, useJourney } from '../store/journey';
-import { loaderProgress, isReturningVisit, markVisited, waitsScene, SCENE_WAIT_MAX_MS, CINEMATIC_QUERY, LOADER_LATE_START_MS, LOADER_LATE_MIN_MS } from '../lib/loader';
+import { loaderProgress, isReturningVisit, markVisited, CINEMATIC_QUERY, LOADER_MIN_MS, LOADER_LATE_START_MS } from '../lib/loader';
 import { ensoShapes } from '../lib/enso';
 import { SHODO_STROKES } from '../lib/shodo';
-import Lang from './Lang';
 
 // Ensō de pincel: corpo de tinta + cerdas, revelados por uma máscara que segue o traço
 const SHAPES = ensoShapes();
@@ -20,8 +18,8 @@ const SHODO_LAYOUT = [
   { char: '奥', x: 72, y: 91 },
   { char: '山', x: 111, y: 91 },
 ];
-// Cada traço leva um instante; o kanji inteiro cabe no tempo mínimo do loader
-const STROKE_SECONDS = 0.07;
+// Cada traço leva um instante; os 15 cabem no tempo do loader
+const STROKE_SECONDS = 0.035;
 
 // Abertura completa (primeira visita num desktop): o fundo de tinta cobre a página, o ensō escreve
 // 奥山 e a íris de nanquim abre sobre a montanha. O CSS usa a mesma consulta (globals.css)
@@ -76,16 +74,7 @@ function irisPainter(canvas) {
 export default function EnsoLoader() {
   const loaderDone = useJourney((s) => s.loaderDone);
   const introDone = useJourney((s) => s.introDone);
-  const waiting = useJourney((s) => s.holdScroll && !s.sceneReady);
-  const pathname = usePathname();
   const rootRef = useRef(null);
-  // Ensō pulado com a cena compilando: um aviso discreto explica por que a home ainda não rola
-  // (ver SmoothScroll)
-  const [waitOver, setWaitOver] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setWaitOver(true), SCENE_WAIT_MAX_MS);
-    return () => clearTimeout(id);
-  }, []);
   const pathRef = useRef(null);
   const markRef = useRef(null);
   const irisRef = useRef(null);
@@ -107,7 +96,20 @@ export default function EnsoLoader() {
     let finished = false;
     let skipped = false;
     let timeline = null;
-    let breathing = null;
+    const release = () => {
+      if (!journeyStore.getState().loaderDone) performance.mark('loader-done');
+      store.setLoaderDone();
+    };
+    if (start > LOADER_LATE_START_MS) {
+      markVisited();
+      release();
+      gsap.to(rootRef.current, { opacity: 0, duration: 0.3, ease: 'power2.out', onComplete: store.setIntroDone });
+      return undefined;
+    }
+    // A abertura assumiu: o overlay não some mais sozinho
+    rootRef.current.style.animation = 'none';
+    // A cena 3D só monta com a íris aberta: compilar os shaders antes travava a abertura
+    if (cinematic) journeyStore.setState({ sceneHold: true });
 
     // Clique, tecla ou rolagem pulam: o traço fecha e a abertura corre quatro vezes mais rápido
     const skip = () => {
@@ -135,21 +137,9 @@ export default function EnsoLoader() {
     gsap.set(rootRef.current.querySelector('[data-shodo]'), { visibility: 'visible' });
     if (!reduced) {
       gsap.to(strokes, {
-        strokeDashoffset: 0, duration: STROKE_SECONDS, ease: 'power1.in', stagger: STROKE_SECONDS * 1.1, delay: 0.15,
+        strokeDashoffset: 0, duration: STROKE_SECONDS, ease: 'power1.in', stagger: STROKE_SECONDS * 1.1, delay: 0.05,
       });
     }
-
-    // O ensō saiu (pulado) com a cena ainda compilando: a home segura a rolagem até ela ficar
-    // pronta (ver SmoothScroll). Só a que já carregava agora: a que começar depois, por um clique,
-    // não prende a navegação que esse clique pediu
-    const release = () => {
-      const now = journeyStore.getState();
-      if (!now.loaderDone && cinematic && window.location.pathname === '/') {
-        journeyStore.setState({ holdScroll: waitsScene(now) && !now.sceneReady });
-      }
-      if (!now.loaderDone) performance.mark('loader-done');
-      store.setLoaderDone();
-    };
 
     const finish = () => {
       journeyStore.setState({ sceneHold: false });
@@ -167,45 +157,23 @@ export default function EnsoLoader() {
       tl.add(() => {
         painter.draw(0);
         rootRef.current.setAttribute('data-iris', '');
-      }, '+=0.12')
-        .to(iris, {
-          r: painter.reach, duration: 1.35, ease: 'power3.inOut', onUpdate: () => painter.draw(iris.r),
-          // Íris aberta: a cena que ficou esperando (rede lenta) pode montar
-          onComplete: () => journeyStore.setState({ sceneHold: false }),
-        }, '<')
-        .to(markRef.current, { scale: 2.6, opacity: 0, duration: 0.9, ease: 'power2.in' }, '<')
-        .to(rootRef.current.querySelector('.enso-skip'), { opacity: 0, duration: 0.3 }, '<')
+      })
+        .addLabel('iris')
+        .to(iris, { r: painter.reach, duration: 0.85, ease: 'power3.inOut', onUpdate: () => painter.draw(iris.r) }, 'iris')
+        .to(markRef.current, { scale: 1.8, opacity: 0, duration: 0.4, ease: 'power2.out' }, 'iris')
         // A página volta a rolar e a hero começa a se mexer com a íris pela metade
-        .add(release, '<0.55')
-        .fromTo(poster, { scale: 1.16, yPercent: -3 }, { scale: 1, yPercent: 0, duration: 2.6, ease: 'power2.out' }, '<-0.4')
-        .to(heroLines, { filter: 'blur(0px)', y: 0, duration: 1.25, ease: 'power3.out', stagger: 0.08, clearProps: 'filter,transform' }, '<0.25');
+        .add(release, 'iris+=0.35')
+        .fromTo(poster, { scale: 1.1, yPercent: -2 }, { scale: 1, yPercent: 0, duration: 1.1, ease: 'power3.out' }, 'iris+=0.1')
+        .to(heroLines, { filter: 'blur(0px)', y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.04, clearProps: 'filter,transform' }, 'iris+=0.35');
     };
 
     const tick = () => {
       if (finished) return;
-      const progress = skipped ? 1 : loaderProgress({
-        elapsed: performance.now() - start,
-        // performance.now() começa na navegação
-        waited: performance.now(),
-        // Na abertura completa espera a cena 3D compilar: abrir a íris antes travava a tela vazia
-        // no meio. No celular (sem íris) a cena começa depois, no primeiro toque, e sem placa de
-        // vídeo (cena leve, compilada na CPU) a espera seria longa: nesses casos fecha no traço
-        // Só espera a cena que já começou: sem placa de vídeo boa ela é adiada de propósito (ver
-        // SceneCanvas) e o pôster segura a abertura
-        sceneReady: !cinematic || !waitsScene(journeyStore.getState()) || journeyStore.getState().sceneReady,
-        // Rede lenta: sem o código da cena na hora marcada, abre sobre o pôster (ver lib/loader)
-        sceneMounted: !cinematic || journeyStore.getState().sceneMounted,
-        ...(reduced ? { minMs: 0 } : start > LOADER_LATE_START_MS ? { minMs: LOADER_LATE_MIN_MS } : {}),
-      });
-
+      const progress = skipped ? 1 : loaderProgress(performance.now() - start, reduced ? 0 : LOADER_MIN_MS);
       if (progress < 1) {
-        // Traço a 90%, esperando a cena: o ensō respira devagar, para a tela não parecer parada
-        if (progress >= 0.9 && !breathing && !reduced) {
-          breathing = gsap.to(markRef.current, { scale: 1.045, opacity: 0.82, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-        }
         if (progress - shown >= MIN_STEP) {
           shown = progress;
-          gsap.to(path, { strokeDashoffset: strokeOffset(path, progress), duration: 0.3, ease: 'power1.out', overwrite: true });
+          gsap.to(path, { strokeDashoffset: strokeOffset(path, progress), duration: 0.2, ease: 'power1.out', overwrite: true });
         }
         return;
       }
@@ -213,26 +181,19 @@ export default function EnsoLoader() {
       // Fecha o círculo; depois a íris (desktop) ou só o fade do overlay
       finished = true;
       gsap.ticker.remove(tick);
-      // Abrindo sem a cena: ela espera a íris terminar para montar (ver SceneCanvas)
-      if (cinematic && !skipped) {
-        const now = journeyStore.getState();
-        if (!now.sceneReady && !now.sceneMounted) journeyStore.setState({ sceneHold: true });
-      }
-      breathing?.kill();
-      if (breathing) gsap.set(markRef.current, { scale: 1, opacity: 1 });
       timeline = gsap
         .timeline({ onComplete: finish })
-        .to(path, { strokeDashoffset: 0, duration: reduced ? 0 : 0.35, ease: 'power2.out', overwrite: true })
+        .to(path, { strokeDashoffset: 0, duration: reduced ? 0 : 0.2, ease: 'power2.out', overwrite: true })
         // Num aparelho lento o ensō pode fechar antes do pincel: 奥山 termina de ser escrito antes de sumir
-        .to(strokes, { strokeDashoffset: 0, duration: reduced ? 0 : 0.25, ease: 'power1.out', overwrite: true }, '<');
+        .to(strokes, { strokeDashoffset: 0, duration: reduced ? 0 : 0.2, ease: 'power1.out', overwrite: true }, '<');
       if (cinematic) {
         openIris(timeline);
       } else {
         timeline
-          .to(rootRef.current, { opacity: 0, duration: reduced ? 0 : 0.6, ease: 'power2.inOut' })
+          .to(rootRef.current, { opacity: 0, duration: reduced ? 0 : 0.35, ease: 'power2.out' })
           .add(release);
         // No celular o pôster só assenta (a íris fica para telas grandes com mouse)
-        if (!reduced && poster.length) timeline.fromTo(poster, { scale: 1.07 }, { scale: 1, duration: 1.8, ease: 'power2.out' }, '<-0.4');
+        if (!reduced && poster.length) timeline.fromTo(poster, { scale: 1.05 }, { scale: 1, duration: 0.8, ease: 'power3.out' }, '<-0.35');
       }
       if (skipped) timeline.timeScale(4);
     };
@@ -240,23 +201,11 @@ export default function EnsoLoader() {
     gsap.ticker.add(tick);
     return () => {
       gsap.ticker.remove(tick);
-      breathing?.kill();
       stopListening();
     };
   }, { dependencies: [loaderDone] });
 
-  if (loaderDone && introDone) {
-    // A pessoa pulou o ensō antes de a cena ficar pronta: a home não rola até ela chegar
-    if (pathname === '/' && waiting && !waitOver) {
-      return (
-        <p className="enso-wait" role="status">
-          <span className="enso-wait-dot" aria-hidden="true" />
-          <Lang pt="Preparando a montanha…" en="Preparing the mountain…" />
-        </p>
-      );
-    }
-    return null;
-  }
+  if (loaderDone && introDone) return null;
 
   return (
     <div ref={rootRef} data-loader="enso" aria-hidden="true">
@@ -304,7 +253,6 @@ export default function EnsoLoader() {
           ))}
         </g>
       </svg>
-      <p className="enso-skip"><Lang pt="Clique para pular" en="Click to skip" /></p>
     </div>
   );
 }

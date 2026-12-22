@@ -3,7 +3,8 @@
 // cada projeto, os do repositório portifolio-freelance e as fotos dos amigurumis do catálogo da
 // Saeko), copiadas para /public/projects/<projeto>/. Projeto sem imagem no GitHub fica sem foto, a não
 // ser os prints feitos com Playwright do próprio site no ar (este portfólio e o Star Wars Catalog) ou
-// do projeto rodando localmente (o React Kanban, com o db.json do repositório);
+// do projeto rodando localmente (o React Kanban, com o db.json do repositório). Da IMACARDIOS
+// (repositório privado) só a página pública. Com `video`, a primeira imagem é o quadro parado dele;
 // as APIs sem tela mostram as rotas (endpoints) no lugar da imagem.
 // ============================================================
 const shot = (dir, file, pt, en) => ({ src: `/projects/${dir}/${file}.png`, alt: { pt, en } });
@@ -67,6 +68,29 @@ const STAR_WARS_SHOTS = [
   site('star-wars-catalog', 'site-3', 'Página de detalhes do X-Wing', 'X-Wing detail page'),
   site('star-wars-catalog', 'site-2', 'Lista de todas as espaçonaves', 'List of all spaceships'),
 ];
+const IMACARDIOS_SHOTS = [
+  site('imacardios', 'ecg', 'Página pública da IMACARDIOS: a leitura prévia de um eletrocardiograma marca um evento candidato antes de o cardiologista decidir', 'IMACARDIOS public page, in Portuguese: the preview of an electrocardiogram flags a candidate event before the cardiologist decides'),
+];
+const PREDICTIQ_SHOTS = [
+  site('predictiq', 'sensores', 'Sensores ao vivo com falha crítica detectada: pressão em tempo real e índice de risco de 94,8%', 'Live sensors with a critical fault detected: real-time pressure and a 94.8% risk index'),
+  site('predictiq', 'painel', 'Painel da frota com um trem em estado crítico', 'Fleet dashboard with one train in critical state'),
+  site('predictiq', 'causa-raiz', 'Histórico de eventos, com os sensores que explicam o alarme e o plano de reparo', 'Event history, with the sensors behind the alarm and the repair plan'),
+  site('predictiq', 'simulacao', 'Simulação com falhas reais, separadas entre vistas no treino e inéditas', 'Simulation with real faults, split between seen in training and unseen'),
+];
+const DUNGEON_SHOTS = [
+  site('dungeon-exe', 'jogo', 'Um guerreiro em pixel art derrota um slime enquanto o editor mostra o código Python que o comanda', 'A pixel-art warrior defeats a slime while the editor shows the Python code that controls him'),
+  site('dungeon-exe', 'classes', 'Nova campanha: oito classes, cada uma com a sua linguagem', 'New campaign: eight classes, each with its own language'),
+  site('dungeon-exe', 'depurador', 'Depurador pausado numa linha do programa em Java', 'Debugger paused on a line of the Java program'),
+  site('dungeon-exe', 'grimorio', 'Grimório: a página de um comando, com exemplo e exercício', 'Grimoire: a command page, with an example and an exercise'),
+];
+const APARTAMENTO_SHOTS = [
+  site('apartamento-3d', 'sala', 'Sala mobiliada, com a luz calculada no Blender', 'Furnished living room, with light baked in Blender'),
+  site('apartamento-3d', 'planta', 'Planta baixa que abre o passeio', 'Floor plan that opens the walk'),
+  site('apartamento-3d', 'cozinha', 'Cozinha surgindo do desenho da planta', 'Kitchen rising from the floor plan drawing'),
+  site('apartamento-3d', 'jantar', 'Mesa de jantar com a cozinha ao fundo', 'Dining table with the kitchen behind'),
+  site('apartamento-3d', 'quarto-gamer', 'Quarto gamer para duas pessoas', 'Gaming room for two'),
+  site('apartamento-3d', 'dormitorio', 'Dormitório com cabeceira ripada', 'Bedroom with a slatted headboard'),
+];
 const imagesIn = (list, lang) => list.map(({ src, alt, fit }) => ({ src, alt: alt[lang], ...(fit ? { fit } : {}) }));
 
 // Nome em latim e em japonês (kanji, katakana e hiragana); o hero cicla katakana ↔ hiragana
@@ -79,7 +103,7 @@ export const profile = {
 
 export const resumeData = {
   pt: {
-    nav: { home: "Início", projects: "Projetos", certificates: "Certificados", contact: "Contato", making: "Bastidores" },
+    nav: { home: "Início", projects: "Projetos", certificates: "Certificados", contact: "Contato", resume: "Currículo", extras: "Extras", making: "Bastidores" },
     footer: {
       rights: "Todos os direitos reservados.",
       credit: { label: "Modelos 3D", by: "de", license: "CC BY 4.0", textures: "Texturas:" },
@@ -99,6 +123,7 @@ export const resumeData = {
       available: 'Disponível para',
       ctaProjects: 'Ver projetos',
       ctaContact: 'Fale comigo',
+      ctaResume: 'Currículo',
       omikuji: {
         open: 'Tirar a sorte',
         hint: 'Clique no torii para tirar a sorte',
@@ -112,10 +137,10 @@ export const resumeData = {
     },
     about: {
       title: 'Sobre mim',
-      lead: 'Comecei cuidando dos caixas de um supermercado. Hoje construo o back-end de uma plataforma médica e, nas horas vagas, pinto montanhas em shader.',
+      lead: 'Comecei cuidando dos caixas de um supermercado. Hoje construo, em dupla, uma plataforma de telecardiologia e, nas horas vagas, pinto montanhas em shader.',
       paragraphs: [
         'Sou descendente de japoneses por parte de pai e de mãe, e a cultura japonesa sempre esteve presente na minha família: nos meus avós, nos costumes e nas pequenas tradições. 奥山 (Okuyama) significa "montanha profunda", algo que vem de longe, guarda histórias e segue existindo nas novas gerações.',
-        'Na tecnologia encontrei um jeito de transformar curiosidade em coisas concretas: produtos que unem engenharia, interação e design. Fora do código: animes (alguns estão escondidos por aqui), jogos online e futebol.',
+        'Fora do código: animes (alguns estão escondidos por aqui), jogos online e futebol.',
         'Hoje sou desenvolvedor full-stack, formado em Engenharia de Computação pela FACENS, e procuro um time onde eu possa construir produto de ponta a ponta.',
       ],
       // Os dois sobrenomes: o do pai (Okuyama) e o da mãe (Haga)
@@ -134,7 +159,7 @@ export const resumeData = {
     },
     techSection: {
       title: "Tecnologias & Ferramentas",
-      hint: "Como os desejos do Tanabata, cada tira de papel é uma área. Escolha uma para ver as ferramentas.",
+      hint: "Escolha uma área para ver as ferramentas.",
       toolsCount: "ferramentas",
       // kanji: 言 palavra · 表 a face · 裏 o avesso · 蔵 o depósito · 守 proteger · 流 o fluxo
       categories: [
@@ -244,11 +269,11 @@ export const resumeData = {
     ],
     projectsPage: { 
       title: "Projetos", 
-      hint: "Role para desenrolar o emakimono. Cada painel é um projeto.",
-      hintDrag: "Arraste o emakimono para o lado. Cada painel é um projeto.",
+      hint: "Role para ver os projetos.",
+      hintDrag: "Arraste para o lado para ver os projetos.",
       btnAll: "Ver todos os projetos",
       allTitle: "Todos os {n} projetos",
-      allDesc: "Landing pages, APIs, apps e estudos, com filtros por tipo.",
+      allDesc: "Do produto em produção aos estudos, com filtros por tipo.",
       subtitle: "Do produto em produção aos estudos. Para ver todos os repositórios,",
       githubLink: "visite meu perfil no GitHub",
       count: "{n} projetos",
@@ -272,7 +297,11 @@ export const resumeData = {
         devflix: { title: "DevFlix: Plataforma EAD", desc: "Plataforma de cursos inspirada na Netflix, com front-end e API de streaming." },
       },
       partsLabel: "Partes do projeto",
-      btnDetails: "Ver detalhes",
+      btnDetails: "Ler o caso",
+      btnMore: "Ver o projeto",
+      btnDemo: "Ver a demonstração",
+      studies: "Estudos",
+      coldStart: "O servidor gratuito dorme quando ninguém usa. A primeira abertura leva cerca de 30 segundos.",
       btnCode: "Ver no GitHub",
       btnDeploy: "Ver site",
       techs: "Tecnologias",
@@ -312,30 +341,79 @@ export const resumeData = {
         id: 11, slug: 'imacardios', type: 'fullstack', featured: true, title: 'IMACARDIOS: Telemedicina e Telelaudos',
         role: "Full-stack, em dupla", context: "Freelance remunerado", period: {start: "2026-05",end: null},
         stack: ['Next.js', 'React', 'NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Swagger', 'Jest', 'Playwright', 'Supertest'],
-        shortDesc: 'Plataforma B2B de telecardiologia em produção: 53 clínicas e 5.000+ laudos por mês.',
-        longDesc: 'Freelance remunerado, desenvolvido em dupla. A IMACARDIOS é uma plataforma B2B de telecardiologia em produção, atendendo redes de saúde no Brasil e na América Latina, hoje com 53 clínicas e mais de 5.000 laudos assinados por mês.\n\nProjetei o isolamento de dados sensíveis (CPF e diagnóstico fora do banco principal) e o isolamento entre clínicas em duas camadas: na aplicação e nas regras do Postgres. O back-end em NestJS + Prisma/PostgreSQL é documentado com Swagger e coberto por testes.',
-        features: ['Plataforma multi-tenant com isolamento entre clínicas em duas camadas', 'Dados sensíveis (CPF e diagnóstico) fora do banco principal', '2FA obrigatório para médicos e administradores (LGPD)', 'Back-end em NestJS + Prisma/PostgreSQL', 'API documentada com Swagger/OpenAPI', 'Testes com Jest, Playwright e Supertest', 'Em produção no Brasil e na América Latina'],
+        shortDesc: 'Plataforma B2B de telecardiologia em produção: 53 clínicas e mais de 5.000 laudos assinados por mês.',
+        longDesc: 'As clínicas enviam os exames, e os cardiologistas laudam e assinam à distância. É um freelance remunerado, feito em dupla.\n\nConstruímos o front-end em Next.js e a API em NestJS, Prisma e PostgreSQL, documentada no Swagger.',
+        features: ['Envio de exames pela clínica e laudo assinado à distância', 'Leitura prévia do eletrocardiograma, que aponta um evento candidato ao cardiologista', 'API documentada com Swagger/OpenAPI', 'Testes com Jest, Playwright e Supertest'],
         repoLink: null, deployLink: 'https://app.imacardios.com',
         caseStudy: {
-          challenge: 'Laudos de cardiologia de dezenas de clínicas na mesma plataforma, com dados de saúde protegidos pela LGPD: uma clínica nunca pode enxergar os pacientes de outra.',
+          challenge: 'Dezenas de clínicas usam a mesma plataforma, com dados de saúde protegidos pela LGPD. Uma clínica nunca pode ver os pacientes de outra.',
           decisions: [
-            'Isolamento entre clínicas em duas camadas: a API prende cada consulta à clínica de quem pediu, e as regras do Postgres repetem a trava dentro do banco.',
-            'CPF e diagnóstico guardados fora do banco principal: um vazamento dele não expõe os dados mais sensíveis.',
+            'O próprio PostgreSQL barra o acesso entre clínicas, com Row-Level Security. Se um filtro faltar na API, o banco não devolve a linha.',
+            'CPF e diagnóstico ficam fora do banco principal.',
             '2FA obrigatório para médicos e administradores.',
-            'API em NestJS + Prisma documentada no Swagger e coberta por testes (Jest, Supertest e Playwright).',
+            'Mais de 870 testes automatizados, escritos em dupla com Jest, rodam no GitHub Actions.',
           ],
-          result: 'Em produção no Brasil e na América Latina: 53 clínicas e mais de 5.000 laudos assinados por mês.',
+          result: 'No ar, atendendo redes de saúde no Brasil e na América Latina.',
           diagram: {
             alt: 'Diagrama: as clínicas passam pela API, que isola os dados por clínica, e pelo PostgreSQL, que repete o isolamento nas suas regras; CPF e diagnóstico ficam num banco separado.',
             clinic: 'Clínica',
             api: { tag: 'Camada 1', name: 'API NestJS', desc: 'Cada consulta presa à clínica de quem pediu' },
-            db: { tag: 'Camada 2', name: 'PostgreSQL', desc: 'As regras do banco repetem a trava por clínica' },
+            db: { tag: 'Camada 2', name: 'PostgreSQL', desc: 'Row-Level Security: só saem as linhas da clínica' },
             vault: { tag: 'À parte', name: 'CPF e diagnóstico', desc: 'Fora do banco principal' },
             lock: 'trava',
-            caption: 'Duas travas independentes entre as clínicas, e os dados mais sensíveis fora do banco principal.',
+            caption: 'Uma cor por clínica: os caminhos nunca se cruzam.',
           },
         },
-        images: [], imageMobile: false, image: null
+        images: imagesIn(IMACARDIOS_SHOTS, 'pt'), video: { src: '/projects/imacardios/ecg.mp4' }, imageMobile: false, image: null
+      },
+      {
+        id: 16, slug: 'predictiq', type: 'fullstack', title: 'PredictIQ: Falhas em Compressores de Trem',
+        role: "Front-end, API e modelos, em trio", context: "TCC, Facens", period: {start: "2026-04",end: "2026-12"},
+        stack: ['Next.js', 'TypeScript', 'FastAPI', 'Python', 'ONNX', 'MCP', 'PostgreSQL', 'Redis', 'Docker'],
+        shortDesc: 'Detecta falhas no compressor de ar dos trens do metrô do Porto em tempo real, com dados reais de sensores.',
+        longDesc: 'O PredictIQ lê os sensores do compressor de ar dos trens, detecta a falha enquanto ela acontece e avisa no painel, no Telegram e por e-mail. É o TCC de Engenharia de Computação que fiz em trio.\n\nTrabalhei no front-end, na API, no treino dos modelos e no assistente de manutenção, que consulta os manuais técnicos e escreve o plano de reparo com um modelo de linguagem local.',
+        features: ['Painel da frota com as leituras ao vivo', 'Simulador com seis cenários de falha real', 'Alertas no painel, no Telegram e por e-mail', 'Histórico com os sensores que explicam cada alarme', 'Assistente com RAG via MCP e LLM local', '16 serviços no Docker Compose e CI com 11 jobs'],
+        caseStudy: {
+          challenge: 'Um modelo de detecção de falhas pode parecer quase perfeito e errar no trem de verdade. O trabalho precisava de um número em que desse para confiar.',
+          decisions: [
+            'Publicamos 0,44 em vez de 0,99. Com os dados divididos ao acaso, o mesmo modelo marca 0,99 de PR-AUC. Testado só com dados posteriores ao treino, marca 0,44, e esse é o resultado do TCC.',
+            'Um trem inteiro ficou fora do treino e só entrou no teste final.',
+            'Os modelos rodam em ONNX dentro da API, e dá para trocar o modelo ativo sem reiniciar o serviço.',
+            'O assistente só responde quando encontra o trecho no manual. Sem contexto confiável, ele se abstém.',
+          ],
+          result: 'No trem que os modelos nunca tinham visto, o vazamento de ar foi detectado de 30 a 40 minutos antes do alarme do próprio trem.',
+        },
+        repoLink: 'https://github.com/RaphaelOkuyama/projeto-tcc', deployLink: null, demoLink: 'https://github.com/RaphaelOkuyama/projeto-tcc#-demonstração-em-vídeo',
+        images: imagesIn(PREDICTIQ_SHOTS, 'pt'), video: { src: '/projects/predictiq/painel.mp4' }, imageMobile: false, image: null
+      },
+      {
+        id: 17, slug: 'dungeon-exe', type: 'front', title: 'Dungeon.exe: RPG Jogado com Código',
+        role: "Jogo completo, solo", context: "Projeto pessoal", period: {start: "2026-12",end: "2026-12"},
+        stack: ['TypeScript', 'React', 'Phaser', 'Monaco', 'Zustand', 'Zod', 'Vitest', 'Playwright'],
+        shortDesc: 'Jogo de navegador em que o herói só luta, coleta e explora se o seu código rodar.',
+        longDesc: 'Cada classe do jogo usa uma linguagem de verdade: Python, JavaScript, Java, C#, Go, C, C++ ou Rust. O jogador escreve o programa, executa e vê o herói obedecer na masmorra.\n\nFiz o jogo inteiro, do motor de regras à interface em React e Phaser. Ele roda todo no navegador, sem conta, e o progresso fica salvo no computador de quem joga.',
+        features: ['Oito classes, cada uma com a sua linguagem', 'Editor de código com depurador e replays dentro do jogo', '141 tecnologias para liberar, cada uma com uma página de ajuda', '50 contratos de programação e uma torre de 30 andares', 'Guilda com até 32 aventureiros'],
+        caseStudy: {
+          challenge: 'Rodar, dentro do navegador, código escrito pelo jogador em oito linguagens, com segurança e sem servidor.',
+          decisions: [
+            'Escrevi os interpretadores em TypeScript. O código do jogador nunca passa por eval.',
+            'O motor do jogo é determinístico e não depende da interface: o mesmo programa dá sempre o mesmo resultado, o que permite testar e rever partidas.',
+            'Java e C# são comparados com o JDK 21 e o .NET 8 reais. O que o interpretador não cobre é recusado com aviso.',
+          ],
+          result: 'No ar, com mais de 1.100 testes automatizados.',
+        },
+        repoLink: 'https://github.com/RaphaelOkuyama/dungeon-exe', deployLink: 'https://dungeon-exe.vercel.app',
+        images: imagesIn(DUNGEON_SHOTS, 'pt'), video: { src: '/projects/dungeon-exe/jogo.mp4' }, imageMobile: false, image: null
+      },
+      {
+        id: 18, slug: 'apartamento-3d', type: 'front', title: 'Apartamento 3D',
+        role: "3D e front-end", context: "Projeto pessoal", period: {start: "2026-11",end: "2026-11"},
+        stack: ['Three.js', 'JavaScript', 'GSAP', 'Blender'],
+        shortDesc: 'Passeio por um apartamento de 30 m², da planta em PDF aos cômodos mobiliados.',
+        longDesc: 'A página abre na planta baixa, as paredes sobem do desenho e a rolagem leva a câmera pela sala, cozinha, área de serviço, quarto gamer, banheiro e dormitório.\n\nParedes, portas e janelas vêm das coordenadas do PDF da planta. Os móveis são geometria escrita em código, e a luz é calculada antes, no Blender.',
+        features: ['Câmera guiada pela rolagem, com 24 paradas', 'Quatro horas do dia, com e sem móveis', 'Medida entre dois pontos quaisquer', 'Troca de acabamentos: sofá, piso, armários, paredes e mais'],
+        repoLink: 'https://github.com/RaphaelOkuyama/apartamento-3d', deployLink: 'https://apartamento-3d-khaki.vercel.app',
+        images: imagesIn(APARTAMENTO_SHOTS, 'pt'), imageMobile: false, image: null
       },
       {
         id: 12, slug: 'saeko-artes', type: 'front', title: 'Saeko Artes: Catálogo de Amigurumis',
@@ -388,7 +466,7 @@ export const resumeData = {
         shortDesc: 'App mobile-first de treinos com coach de IA em tempo real.',
         longDesc: 'Projeto do bootcamp da Full Stack Club. O FIT.AI é um aplicativo mobile-first de gestão de treinos com personal trainer virtual integrado. Desenvolvido com Next.js 16 e React 19, o app oferece um onboarding conversacional com IA (Google Gemini 2.5 Flash), onde o coach coleta seus dados físicos e monta um plano de treino personalizado.\n\nAs respostas do coach chegam em streaming via @ai-sdk/react, palavra a palavra, enquanto os dados vêm de Server Components e as mutações passam por Server Actions.',
         features: ['Chat com coach de IA em tempo real', 'Onboarding inteligente e conversacional', 'Dashboard com streak e estatísticas', 'Plano de treino semanal personalizado pela IA', 'Server Components + Server Actions', 'Autenticação com Google OAuth'],
-        repoLink: 'https://github.com/RaphaelOkuyama/gestao-de-treino-frontend', deployLink: 'https://gestao-de-treino-frontend.onrender.com',
+        repoLink: 'https://github.com/RaphaelOkuyama/gestao-de-treino-frontend', deployLink: 'https://gestao-de-treino-frontend.onrender.com', coldStart: true,
         images: imagesIn(FIT_AI_SHOTS, 'pt'), imageMobile: true, image: null
       },
       {
@@ -398,7 +476,7 @@ export const resumeData = {
         shortDesc: 'API da FIT.AI: treinos, progresso e o coach de IA com respostas em streaming.',
         longDesc: 'Projeto do bootcamp da Full Stack Club. Back-end da plataforma FIT.AI. A API gerencia usuários, planos de treino, exercícios, sessões e estatísticas de progresso. O ponto central é a integração com o Google Gemini para geração de planos de treino personalizados e respostas em streaming do coach virtual.',
         features: ['Integração com Google Gemini', 'Streaming de respostas do coach via SSE', 'Documentação automática com Swagger/OpenAPI', 'Autenticação com Google OAuth', 'Containerizado com Docker', 'Arquitetura em camadas com Fastify', 'Prisma ORM com PostgreSQL'],
-        repoLink: 'https://github.com/RaphaelOkuyama/gestao-de-treino-api', deployLink: 'https://gestao-de-treino-api.onrender.com',
+        repoLink: 'https://github.com/RaphaelOkuyama/gestao-de-treino-api', deployLink: 'https://gestao-de-treino-api.onrender.com', coldStart: true,
         images: imagesIn(FIT_AI_API_SHOTS, 'pt'), imageMobile: false, image: null
       },
       {
@@ -527,7 +605,7 @@ export const resumeData = {
   },
 
   en: {
-    nav: { home: "Home", projects: "Projects", certificates: "Certificates", contact: "Contact", making: "Behind the scenes" },
+    nav: { home: "Home", projects: "Projects", certificates: "Certificates", contact: "Contact", resume: "CV", extras: "Extras", making: "Behind the scenes" },
     footer: {
       rights: "All rights reserved.",
       credit: { label: "3D models", by: "by", license: "CC BY 4.0", textures: "Textures:" },
@@ -546,6 +624,7 @@ export const resumeData = {
       available: 'Available for',
       ctaProjects: 'See projects',
       ctaContact: 'Get in touch',
+      ctaResume: 'CV',
       omikuji: {
         open: 'Draw your fortune',
         hint: 'Click the torii to draw your fortune',
@@ -559,10 +638,10 @@ export const resumeData = {
     },
     about: {
       title: 'About Me',
-      lead: 'I started out keeping a supermarket’s checkouts running. Today I build the back end of a medical platform and, in my spare time, paint mountains in shaders.',
+      lead: 'I started out keeping a supermarket’s checkouts running. Today I co-build a telecardiology platform and, in my spare time, paint mountains in shaders.',
       paragraphs: [
         'I am of Japanese descent on both my father’s and my mother’s side, and Japanese culture has always been part of my family: in my grandparents, our customs and the small traditions. 奥山 (Okuyama) means "deep mountain", something that comes from far away, keeps stories and lives on in new generations.',
-        'Technology is where I found a way to turn curiosity into concrete things: products that bring together engineering, interaction and design. Beyond code: anime (a few are hidden around here), online games and football.',
+        'Beyond code: anime (a few are hidden around here), online games and football.',
         'Today I am a full-stack developer with a Computer Engineering degree from FACENS, looking for a team where I can build products end to end.',
       ],
       names: [
@@ -579,7 +658,7 @@ export const resumeData = {
     },
     techSection: {
       title: "Technologies & Tools",
-      hint: "Like Tanabata wishes, each paper strip is an area. Pick one to see the tools.",
+      hint: "Pick an area to see the tools.",
       toolsCount: "tools",
       categories: [
         { name: "Languages", kanji: "言", items: ["TypeScript", "JavaScript", "Python", "SQL"] },
@@ -686,11 +765,11 @@ export const resumeData = {
     ],
     projectsPage: { 
       title: "Projects", 
-      hint: "Scroll to unroll the emakimono. Each panel is a project.",
-      hintDrag: "Drag the emakimono sideways. Each panel is a project.",
+      hint: "Scroll to see the projects.",
+      hintDrag: "Drag sideways to see the projects.",
       btnAll: "See all projects",
       allTitle: "All {n} projects",
-      allDesc: "Landing pages, APIs, apps and study projects, with filters by type.",
+      allDesc: "From the product in production to study projects, with filters by type.",
       subtitle: "From a product in production to study projects. To see every repository,",
       githubLink: "visit my GitHub profile",
       count: "{n} projects",
@@ -714,7 +793,11 @@ export const resumeData = {
         devflix: { title: "DevFlix: E-Learning Platform", desc: "Netflix-inspired course platform, with a front end and a streaming API." },
       },
       partsLabel: "Project parts",
-      btnDetails: "View Details",
+      btnDetails: "Read the case",
+      btnMore: "See the project",
+      btnDemo: "Watch the demo",
+      studies: "Study projects",
+      coldStart: "The free server sleeps when nobody is using it. The first load takes about 30 seconds.",
       btnCode: "View on GitHub",
       btnDeploy: "Visit site",
       techs: "Technologies",
@@ -754,30 +837,79 @@ export const resumeData = {
         id: 11, slug: 'imacardios', type: 'fullstack', featured: true, title: 'IMACARDIOS: Telemedicine & Remote Reports',
         role: "Full-stack, in a pair", context: "Paid freelance", period: {start: "2026-05",end: null},
         stack: ['Next.js', 'React', 'NestJS', 'TypeScript', 'Prisma', 'PostgreSQL', 'Swagger', 'Jest', 'Playwright', 'Supertest'],
-        shortDesc: 'B2B telecardiology platform in production: 53 clinics and 5,000+ reports per month.',
-        longDesc: 'Paid freelance project, built in a team of two. IMACARDIOS is a B2B telecardiology platform in production, serving healthcare networks in Brazil and Latin America, now with 53 clinics and 5,000+ signed reports per month.\n\nI designed the isolation of sensitive data (CPF and diagnosis kept outside the main database) and tenant isolation between clinics in two layers: in the application and in Postgres rules. The NestJS + Prisma/PostgreSQL back end is documented with Swagger and covered by tests.',
-        features: ['Multi-tenant platform with two-layer clinic isolation', 'Sensitive data (CPF and diagnosis) kept outside the main database', 'Mandatory 2FA for doctors and admins (LGPD)', 'NestJS + Prisma/PostgreSQL back end', 'API documented with Swagger/OpenAPI', 'Tests with Jest, Playwright and Supertest', 'In production across Brazil and Latin America'],
+        shortDesc: 'B2B telecardiology platform in production: 53 clinics and more than 5,000 signed reports a month.',
+        longDesc: 'Clinics upload the exams, and cardiologists report and sign remotely. It is a paid freelance project, built in a team of two.\n\nWe built the front end in Next.js and the API in NestJS, Prisma and PostgreSQL, documented in Swagger.',
+        features: ['Exam upload by the clinic and reports signed remotely', 'Electrocardiogram preview that points the cardiologist to a candidate event', 'API documented with Swagger/OpenAPI', 'Tests with Jest, Playwright and Supertest'],
         repoLink: null, deployLink: 'https://app.imacardios.com',
         caseStudy: {
-          challenge: 'Cardiology reports from dozens of clinics on the same platform, with health data protected by Brazil’s LGPD: a clinic must never see another clinic’s patients.',
+          challenge: 'Dozens of clinics share the same platform, with health data protected by Brazil’s LGPD. A clinic must never see another clinic’s patients.',
           decisions: [
-            'Two-layer clinic isolation: the API ties every query to the requesting clinic, and Postgres rules enforce the same lock inside the database.',
-            'CPF and diagnosis stored outside the main database: a leak there doesn’t expose the most sensitive data.',
-            'Mandatory 2FA for doctors and admins.',
-            'NestJS + Prisma API documented in Swagger and covered by tests (Jest, Supertest and Playwright).',
+            'PostgreSQL itself blocks access between clinics, with Row-Level Security. If the API misses a filter, the database does not return the row.',
+            'CPF (taxpayer ID) and diagnosis stay outside the main database.',
+            'Mandatory 2FA for doctors and administrators.',
+            'More than 870 automated tests, written as a pair with Jest, run in GitHub Actions.',
           ],
-          result: 'In production across Brazil and Latin America: 53 clinics and 5,000+ signed reports a month.',
+          result: 'Live, serving healthcare networks in Brazil and Latin America.',
           diagram: {
             alt: 'Diagram: clinics go through the API, which isolates data per clinic, and through PostgreSQL, which repeats the isolation in its rules; CPF and diagnosis live in a separate database.',
             clinic: 'Clinic',
             api: { tag: 'Layer 1', name: 'NestJS API', desc: 'Every query tied to the clinic that asked' },
-            db: { tag: 'Layer 2', name: 'PostgreSQL', desc: 'Database rules repeat the per-clinic lock' },
+            db: { tag: 'Layer 2', name: 'PostgreSQL', desc: 'Row-Level Security: only the clinic’s rows come out' },
             vault: { tag: 'Apart', name: 'CPF and diagnosis', desc: 'Outside the main database' },
             lock: 'lock',
-            caption: 'Two independent locks between clinics, and the most sensitive data outside the main database.',
+            caption: 'One color per clinic: the paths never cross.',
           },
         },
-        images: [], imageMobile: false, image: null
+        images: imagesIn(IMACARDIOS_SHOTS, 'en'), video: { src: '/projects/imacardios/ecg.mp4' }, imageMobile: false, image: null
+      },
+      {
+        id: 16, slug: 'predictiq', type: 'fullstack', title: 'PredictIQ: Faults in Train Compressors',
+        role: "Front end, API and models, team of three", context: "Capstone, Facens", period: {start: "2026-04",end: "2026-12"},
+        stack: ['Next.js', 'TypeScript', 'FastAPI', 'Python', 'ONNX', 'MCP', 'PostgreSQL', 'Redis', 'Docker'],
+        shortDesc: 'Detects faults in the air compressor of Porto metro trains in real time, with real sensor data.',
+        longDesc: 'PredictIQ reads the sensors on the trains’ air compressor, detects a fault while it happens and warns on the dashboard, on Telegram and by email. It is the Computer Engineering capstone I built in a team of three.\n\nI worked on the front end, the API, model training and the maintenance assistant, which searches the technical manuals and writes the repair plan with a local language model.',
+        features: ['Fleet dashboard with live readings', 'Simulator with six real fault scenarios', 'Alerts on the dashboard, on Telegram and by email', 'History with the sensors behind each alarm', 'Assistant with RAG over MCP and a local LLM', '16 services in Docker Compose and a CI with 11 jobs'],
+        caseStudy: {
+          challenge: 'A fault detection model can look almost perfect and still fail on a real train. The project needed a number people could trust.',
+          decisions: [
+            'We published 0.44 instead of 0.99. With the data split at random, the same model scores 0.99 PR-AUC. Tested only on data later than training, it scores 0.44, and that is the capstone’s result.',
+            'One whole train stayed out of training and was only used in the final test.',
+            'The models run in ONNX inside the API, and the active model can be swapped without restarting the service.',
+            'The assistant only answers when it finds the passage in the manual. Without reliable context, it abstains.',
+          ],
+          result: 'On the train the models had never seen, the air leak was detected 30 to 40 minutes before the train’s own alarm.',
+        },
+        repoLink: 'https://github.com/RaphaelOkuyama/projeto-tcc', deployLink: null, demoLink: 'https://github.com/RaphaelOkuyama/projeto-tcc#-demonstração-em-vídeo',
+        images: imagesIn(PREDICTIQ_SHOTS, 'en'), video: { src: '/projects/predictiq/painel.mp4' }, imageMobile: false, image: null
+      },
+      {
+        id: 17, slug: 'dungeon-exe', type: 'front', title: 'Dungeon.exe: an RPG Played with Code',
+        role: "The whole game, solo", context: "Personal project", period: {start: "2026-12",end: "2026-12"},
+        stack: ['TypeScript', 'React', 'Phaser', 'Monaco', 'Zustand', 'Zod', 'Vitest', 'Playwright'],
+        shortDesc: 'Browser game where the hero only fights, gathers and explores if your code runs.',
+        longDesc: 'Each class in the game uses a real language: Python, JavaScript, Java, C#, Go, C, C++ or Rust. The player writes the program, runs it and watches the hero obey in the dungeon.\n\nI built the whole game, from the rules engine to the React and Phaser interface. It runs entirely in the browser, with no account, and progress is saved on the player’s computer.',
+        features: ['Eight classes, each with its own language', 'Code editor with a debugger and replays inside the game', '141 technologies to unlock, each with a help page', '50 programming contracts and a 30-floor tower', 'Guild with up to 32 adventurers'],
+        caseStudy: {
+          challenge: 'Running, inside the browser, code written by the player in eight languages, safely and with no server.',
+          decisions: [
+            'I wrote the interpreters in TypeScript. The player’s code never goes through eval.',
+            'The game engine is deterministic and does not depend on the interface: the same program always gives the same result, which makes it possible to test and replay matches.',
+            'Java and C# are compared with the real JDK 21 and .NET 8. Whatever the interpreter does not cover is refused with a warning.',
+          ],
+          result: 'Live, with more than 1,100 automated tests.',
+        },
+        repoLink: 'https://github.com/RaphaelOkuyama/dungeon-exe', deployLink: 'https://dungeon-exe.vercel.app',
+        images: imagesIn(DUNGEON_SHOTS, 'en'), video: { src: '/projects/dungeon-exe/jogo.mp4' }, imageMobile: false, image: null
+      },
+      {
+        id: 18, slug: 'apartamento-3d', type: 'front', title: 'Apartamento 3D',
+        role: "3D and front end", context: "Personal project", period: {start: "2026-11",end: "2026-11"},
+        stack: ['Three.js', 'JavaScript', 'GSAP', 'Blender'],
+        shortDesc: 'A walk through a 30 m² apartment, from the PDF floor plan to furnished rooms.',
+        longDesc: 'The page opens on the floor plan, the walls rise from the drawing and scrolling takes the camera through the living room, kitchen, laundry area, gaming room, bathroom and bedroom.\n\nWalls, doors and windows come from the coordinates in the floor plan PDF. The furniture is geometry written in code, and the light is baked beforehand in Blender.',
+        features: ['Scroll-driven camera with 24 stops', 'Four times of day, with and without furniture', 'Measuring between any two points', 'Swappable finishes: sofa, floor, cabinets, walls and more'],
+        repoLink: 'https://github.com/RaphaelOkuyama/apartamento-3d', deployLink: 'https://apartamento-3d-khaki.vercel.app',
+        images: imagesIn(APARTAMENTO_SHOTS, 'en'), imageMobile: false, image: null
       },
       {
         id: 12, slug: 'saeko-artes', type: 'front', title: 'Saeko Artes: Amigurumi Catalog',
@@ -830,7 +962,7 @@ export const resumeData = {
         shortDesc: 'Mobile-first workout app with real-time AI coach.',
         longDesc: 'Full Stack Club bootcamp project. FIT.AI is a mobile-first workout management app with an integrated virtual personal trainer. Built with Next.js 16 and React 19, the app features a conversational AI onboarding (Google Gemini 2.5 Flash), where the coach collects your physical data and builds a personalized workout plan.',
         features: ['Real-time AI coach chat', 'Intelligent conversational onboarding', 'Dashboard with streak and statistics', 'AI-generated personalized weekly workout plan', 'Server Components + Server Actions', 'Google OAuth authentication'],
-        repoLink: 'https://github.com/RaphaelOkuyama/gestao-de-treino-frontend', deployLink: 'https://gestao-de-treino-frontend.onrender.com',
+        repoLink: 'https://github.com/RaphaelOkuyama/gestao-de-treino-frontend', deployLink: 'https://gestao-de-treino-frontend.onrender.com', coldStart: true,
         images: imagesIn(FIT_AI_SHOTS, 'en'), imageMobile: true, image: null
       },
       {
@@ -840,7 +972,7 @@ export const resumeData = {
         shortDesc: 'The FIT.AI API: workouts, progress and the AI coach with streamed replies.',
         longDesc: 'Full Stack Club bootcamp project. Back end of the FIT.AI platform. The API manages users, workout plans, exercises, sessions and progress statistics. The core feature is the integration with Google Gemini for generating personalized workout plans and streaming virtual coach responses.',
         features: ['Google Gemini integration for workout generation', 'Streaming coach responses via SSE', 'Automatic documentation with Swagger/OpenAPI', 'Google OAuth authentication', 'Containerized with Docker', 'Layered architecture with Fastify', 'Prisma ORM with PostgreSQL'],
-        repoLink: 'https://github.com/RaphaelOkuyama/gestao-de-treino-api', deployLink: 'https://gestao-de-treino-api.onrender.com',
+        repoLink: 'https://github.com/RaphaelOkuyama/gestao-de-treino-api', deployLink: 'https://gestao-de-treino-api.onrender.com', coldStart: true,
         images: imagesIn(FIT_AI_API_SHOTS, 'en'), imageMobile: false, image: null
       },
       {
@@ -969,16 +1101,28 @@ export const resumeData = {
   }
 };
 
-// Ordem dos projetos em todo o site: produção e cliente, depois os projetos conceito e o pessoal,
-// e só então os de bootcamp e os estudos (o bootcamp no meio diluía o trabalho real). Os seis
-// primeiros formam o rolo da home (lib/projects.js), então os numerais do rolo são sequenciais e
-// iguais aos das páginas de projeto
+// Ordem dos projetos em todo o site: os seis primeiros números são a vitrine da home
+// (lib/projects.js), depois os demais trabalhos. O que não está aqui é projeto de curso ou de
+// estudo (`study`) e vai para o bloco "Estudos" no fim da lista
 export const PROJECT_ORDER = [
-  'imacardios', 'saeko-artes', 'arca-construtora', 'glow-laser', 'portfolio-okuyama', 'fit-ai-frontend',
-  'fit-ai-api', 'totem-autoatendimento',
+  'imacardios', 'predictiq', 'dungeon-exe', 'saeko-artes', 'fit-ai-frontend', 'fit-ai-api', 'portfolio-okuyama',
+  'arca-construtora', 'glow-laser', 'totem-autoatendimento', 'apartamento-3d',
 ];
 const rank = (slug) => {
   const i = PROJECT_ORDER.indexOf(slug);
   return i < 0 ? PROJECT_ORDER.length : i;
 };
-for (const lang of ['pt', 'en']) resumeData[lang].projects.sort((a, b) => rank(a.slug) - rank(b.slug));
+for (const lang of ['pt', 'en']) {
+  const { projects } = resumeData[lang];
+  projects.sort((a, b) => rank(a.slug) - rank(b.slug));
+  // Um número por projeto: as partes de um mesmo produto (app + API) dividem o mesmo, então a
+  // contagem da home, da lista e das páginas de projeto é sempre a mesma
+  const groups = new Map();
+  let count = 0;
+  projects.forEach((p) => {
+    p.study = !PROJECT_ORDER.includes(p.slug);
+    p.number = groups.get(p.group) ?? count;
+    if (p.number === count) count += 1;
+    if (p.group) groups.set(p.group, p.number);
+  });
+}

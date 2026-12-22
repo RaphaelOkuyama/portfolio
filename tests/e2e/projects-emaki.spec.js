@@ -27,9 +27,9 @@ test('o emakimono lista os projetos com o IMACARDIOS primeiro', async ({ page })
   await expect(panels.first()).toContainText('IMACARDIOS');
   await expect(panels.first()).toHaveAttribute('href', '/projects/imacardios');
   await expect(panels.last()).toHaveAttribute('href', '/projects');
-  await expect(panels.last()).toContainText('Todos os 15 projetos');
-  // O numeral (daiji) é o da lista completa, que começa pelos seis do rolo (Este Portfólio é o 伍)
-  await expect(page.locator('.emaki-panel[data-project="portfolio-okuyama"] .emaki-number')).toHaveText('伍');
+  await expect(panels.last()).toContainText('Todos os 16 projetos');
+  // O numeral (daiji) é o da lista completa, que começa pelos seis do rolo (Este Portfólio é o 陸)
+  await expect(page.locator('.emaki-panel[data-project="portfolio-okuyama"] .emaki-number')).toHaveText('陸');
 });
 
 test('o scroll vertical desenrola o rolo na horizontal com a seção fixada', async ({ page }) => {
@@ -242,9 +242,13 @@ test.describe('Página /projects (作)', () => {
     const featured = grid(page).locator('.pj-card.is-featured');
     await expect(featured).toContainText('IMACARDIOS');
     await expect(featured.locator('.pj-stats dd')).toHaveText(['53', '5.000+']);
+    // Os números aparecem uma vez só no cartão
+    await expect(featured.locator('.pj-desc')).not.toContainText('53');
+    // O total do filtro é o mesmo da home
+    await expect(page.getByRole('button', { name: /^Todos/ })).toContainText('16');
     const fit = grid(page).locator('.pj-card.is-group', { hasText: 'FIT.AI' });
     await expect(fit.locator('.pj-part-link')).toHaveCount(2);
-    for (const title of ['Saeko Artes', 'ARCA', 'GLOW LASER', 'Este Portfólio']) {
+    for (const title of ['PredictIQ', 'Dungeon.exe', 'Saeko Artes', 'ARCA', 'GLOW LASER', 'Este Portfólio', 'Apartamento 3D']) {
       await expect(grid(page)).toContainText(title);
     }
     // Sem <button> dentro de link (HTML inválido)
@@ -270,13 +274,17 @@ test.describe('Página /projects (作)', () => {
     const visible = grid(page).locator('.pj-card:visible');
     await expect(visible).toHaveCount(1);
     await expect(visible).toContainText('Music Player Desktop');
+    // O título "Estudos" acompanha: fica com o player, some quando nenhum estudo sobra
+    await expect(grid(page).locator('.pj-studies')).toBeVisible();
+    await page.getByRole('button', { name: /^Full-stack/ }).click();
+    await expect(grid(page).locator('.pj-studies')).toBeHidden();
     await page.getByRole('button', { name: /^Back-end/ }).click();
     // Grupos com uma parte de API entram no filtro de back-end
     await expect(grid(page).locator('.pj-card:visible', { hasText: 'FIT.AI' })).toHaveCount(1);
   });
 
   test('as páginas dos projetos novos existem', async ({ request }) => {
-    for (const slug of ['saeko-artes', 'arca-construtora', 'glow-laser', 'portfolio-okuyama']) {
+    for (const slug of ['predictiq', 'dungeon-exe', 'apartamento-3d', 'saeko-artes', 'arca-construtora', 'glow-laser', 'portfolio-okuyama']) {
       expect((await request.get(`/projects/${slug}`)).status()).toBe(200);
     }
   });

@@ -9,14 +9,14 @@ import { HOME_PROJECTS } from '../../lib/projects';
 
 const TEXT = {
   pt: {
-    open: 'Girar a máquina de cápsulas', title: 'Gachapon', turn: 'Girar', again: 'Girar de novo', close: 'Fechar',
+    open: 'Girar a máquina de cápsulas', short: 'Sortear projeto', title: 'Gachapon', turn: 'Girar', again: 'Girar de novo', close: 'Fechar',
     hint: 'Gire a manivela: cada cápsula traz um projeto, um certificado ou um fato. Quanto mais estrelas, mais rara.',
     kind: { project: 'Projeto', certificate: 'Certificado', fact: 'Fato' },
     go: { project: 'Ver o projeto', certificate: 'Ver os certificados' },
     fresh: 'Novo!', collection: 'Coleção', complete: 'Coleção completa!', free: '1回 無料',
   },
   en: {
-    open: 'Turn the capsule machine', title: 'Gachapon', turn: 'Turn', again: 'Turn again', close: 'Close',
+    open: 'Turn the capsule machine', short: 'Draw a project', title: 'Gachapon', turn: 'Turn', again: 'Turn again', close: 'Close',
     hint: 'Turn the crank: each capsule holds a project, a certificate or a fact. The more stars, the rarer.',
     kind: { project: 'Project', certificate: 'Certificate', fact: 'Fact' },
     go: { project: 'See the project', certificate: 'See the certificates' },
@@ -211,6 +211,7 @@ export default function Gachapon({ projects, certificates }) {
           <circle cx="14.5" cy="7" r="2.2" fill="currentColor" opacity="0.5" />
         </svg>
         <span className="font-jp" lang="ja" aria-hidden="true">ガチャ</span>
+        <span>{t.short}</span>
       </button>
       {/* No <body>: o cabeçalho dos projetos fica preso na rolagem (transformado), e um diálogo
           fixo dentro dele sairia do lugar */}

@@ -52,12 +52,27 @@ test('baixar o currículo pinta a folha, carimba o hanko e baixa o PDF', async (
   await expect(page.locator('.rb')).toHaveCount(0, { timeout: 4000 });
 });
 
+test('em inglês, todo link de currículo baixa o PDF em inglês', async ({ page }) => {
+  await page.goto('/?lang=en');
+  await expect(page.locator('[data-loader="enso"]')).toHaveCount(0, { timeout: 10_000 });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  // Menu, hero e Sobre
+  const links = page.locator('a[href$=".pdf"]:visible');
+  await expect(links).toHaveCount(3);
+  for (const link of await links.all()) await expect(link).toHaveAttribute('href', '/resume.pdf');
+  const download = page.waitForEvent('download');
+  await page.getByRole('navigation').first().getByRole('link', { name: 'CV' }).click();
+  expect((await download).suggestedFilename()).toBe('Raphael_Okuyama_Resume.pdf');
+});
+
 test('um clique na pintura do currículo pula direto para o download', async ({ page }) => {
   await openHome(page);
   await scrollToAbout(page, 0);
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Baixar currículo' }).click();
-  await page.locator('.rb').click();
+  await expect(page.locator('.rb')).toBeVisible();
+  // Clique direto na tela: o do locator espera a folha parar, e a pintura acabava antes
+  await page.mouse.click(640, 360);
   expect((await download).suggestedFilename()).toBe('Raphael_Okuyama_CV.pdf');
   await expect(page.locator('.rb')).toHaveCount(0);
 });

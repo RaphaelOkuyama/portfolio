@@ -17,11 +17,11 @@ describe('certificados', () => {
     { id: 4, area: 'full', name: 'Mais novo', date: '2026-03-27', hours: 18 },
   ];
 
-  it('agrupa na ordem das áreas, a formação primeiro e o resto do mais recente para o mais antigo, contando linhas', () => {
+  it('agrupa na ordem das áreas, a formação primeiro e o resto do mais recente para o mais antigo, contando certificados', () => {
     const groups = groupByArea(sample);
     expect(groups.map((g) => g.area)).toEqual(['full', 'base']);
     expect(groups[0].items.map((c) => c.name)).toEqual(['Formação', 'Mais novo', 'Bootcamp']);
-    expect(groups.map((g) => g.count)).toEqual([3, 1]);
+    expect(groups.map((g) => g.count)).toEqual([3, 2]);
     expect(certCount(sample[0])).toBe(2);
   });
 
@@ -78,6 +78,8 @@ describe('certificados', () => {
       expect(c.icon === 'award' || TOOL_ICONS[c.icon]).toBeTruthy();
     });
     expect(summaryText(resumeData[lang].certificatesPage.summary, list)).toMatch(/^228h .* 22 /);
+    // Os filtros somam o mesmo total do resumo
+    expect(groupByArea(list).reduce((n, g) => n + g.count, 0)).toBe(22);
   });
 
   it('pt e en apontam para as mesmas imagens, datas e horas', () => {

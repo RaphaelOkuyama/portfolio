@@ -52,7 +52,7 @@ function releaseLantern(card, seal, name) {
     // O papel "dobra"...
     .to(card, { scaleY: 0.96, duration: 0.18, ease: 'power2.in' }, '+=0.15')
     .to(card, { scaleY: 1, duration: 0.3, ease: 'back.out(3)' })
-    .fromTo(lantern, { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.45, ease: 'back.out(2)' }, '<')
+    .fromTo(lantern, { scale: 0.9, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.45, ease: 'power3.out' }, '<')
     // ...e a lanterna segue a correnteza
     .to(lantern, { y: 180, x: 90, rotate: 8, duration: 3, ease: 'sine.inOut' }, '>')
     .to(lantern, { autoAlpha: 0, duration: 0.8 }, '-=0.8')
@@ -172,7 +172,7 @@ export default function ContactSection({ contact }) {
     <Section id="contato" className="contact-section">
       <div className="contact-grid">
         <div className="contact-intro">
-          <StationSign id="contato" kanji="縁" title={contact.title} tate="ご縁" />
+          <StationSign id="contato" kanji="縁" title={contact.title} />
           <p className="contact-subtitle">{contact.subtitle}</p>
           <div className="contact-availability">
             <span className="contact-availability-label">{contact.availabilityLabel}</span>

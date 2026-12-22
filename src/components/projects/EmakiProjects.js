@@ -8,10 +8,9 @@ import Section from '../journey/Section';
 import { kanjiNumber } from '../../lib/kanji';
 import KeepHyphenated from '../KeepHyphenated';
 import { startMorph } from '../../lib/panelMorph';
-import { homeProjects } from '../../lib/projects';
+import { homeProjects, projectCount } from '../../lib/projects';
 import StationSign from '../journey/StationSign';
 import Image from 'next/image';
-import { EcgMark } from './Ecg';
 import { useEdgeGuard } from '../../lib/edgeGuard';
 import Gachapon from './Gachapon';
 
@@ -24,12 +23,8 @@ function isPlainClick(e) {
   return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 }
 
-// Imagem do painel: o ECG da IMACARDIOS (produto privado) ou os prints do repositório no GitHub.
-// Prints de celular lado a lado (até três); print largo ocupa o quadro. Sem print, sem imagem
+// Imagem do painel. Prints de celular lado a lado (até três); print largo ocupa o quadro. Sem print, sem imagem
 function PanelMedia({ project }) {
-  if (project.slug === 'imacardios') {
-    return <div className="emaki-media is-ecg" aria-hidden="true"><EcgMark /></div>;
-  }
   if (!project.images?.length) return null;
   const several = project.imageMobile || project.imageProducts;
   // Saeko: no painel, as peças de crochê (os prints do site ficam para a galeria)
@@ -256,7 +251,7 @@ export default function EmakiProjects({ projects, certificates = [], labels }) {
     <Section id="projects" ref={rootRef} className="emaki-section">
       <div ref={pinRef} className="emaki-pin">
         <header className="emaki-header">
-          <StationSign id="projects" kanji="作" title={labels.title} tate="作品" />
+          <StationSign id="projects" kanji="作" title={labels.title} />
           {/* No celular o rolo é arrastado, não rolado */}
           <p className="zen-hint">
             <span className="emaki-hint-scroll">{labels.hint}</span>
@@ -293,7 +288,7 @@ export default function EmakiProjects({ projects, certificates = [], labels }) {
                         ))}
                       </ul>
                       <span className="emaki-cta">
-                        {labels.btnDetails} <ArrowRight size={18} aria-hidden="true" />
+                        {project.caseStudy ? labels.btnDetails : labels.btnMore} <ArrowRight size={18} aria-hidden="true" />
                       </span>
                     </Link>
                   </li>
@@ -303,7 +298,7 @@ export default function EmakiProjects({ projects, certificates = [], labels }) {
               <li className="emaki-item">
                 <Link href="/projects" className="emaki-panel is-all" onFocus={(e) => revealPanel(e.currentTarget)}>
                   <span className="emaki-number font-jp" aria-hidden="true">全</span>
-                  <h3 className="emaki-title">{labels.allTitle.replace('{n}', projects.length)}</h3>
+                  <h3 className="emaki-title">{labels.allTitle.replace('{n}', projectCount(projects))}</h3>
                   <p className="emaki-desc">{labels.allDesc}</p>
                   <span className="emaki-cta">
                     {labels.btnAll} <ArrowRight size={18} aria-hidden="true" />

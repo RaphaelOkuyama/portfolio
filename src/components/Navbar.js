@@ -11,7 +11,7 @@ import QualityPicker from './QualityPicker';
 import SoundToggle from './SoundToggle';
 import PlayMenu from './play/PlayMenu';
 import SectionChip from './journey/SectionChip';
-import { SOCIAL } from '../lib/site';
+import { RESUME, SOCIAL } from '../lib/site';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -24,6 +24,8 @@ export default function Navbar() {
     { name: currentData.nav.certificates, path: '/certificates' },
     { name: currentData.nav.contact, path: '/#contato' },
   ];
+
+  const resume = RESUME[language] ?? RESUME.pt;
 
   // Menu mobile: continua montado durante a animação de saída
   const [isMenuMounted, setIsMenuMounted] = useState(false);
@@ -58,8 +60,9 @@ export default function Navbar() {
       const done = () => setIsMenuMounted(false);
       if (reduced) return done();
       gsap.timeline({ onComplete: done })
-        .to(content, { opacity: 0, duration: 0.15, ease: 'power1.in' })
-        .to(blades, { rotation: folded, svgOrigin: origin, duration: 0.45, ease: 'power3.in', stagger: { each: 0.02, from: 'end' } }, '<0.05');
+        .to(content, { opacity: 0, duration: 0.1, ease: 'none' })
+        // 250 ms no total: fechar é mais rápido que abrir
+        .to(blades, { rotation: folded, svgOrigin: origin, duration: 0.19, ease: 'power3.out', stagger: { amount: 0.06, from: 'end' } }, 0);
     }
     return undefined;
   }, { dependencies: [isMobileMenuOpen, isMenuMounted] });
@@ -104,8 +107,9 @@ export default function Navbar() {
                   )}
                 </Link>
               ))}
+              <a href={resume.href} download={resume.filename} style={{ color: 'var(--text-secondary)' }}>{currentData.nav.resume}</a>
             </div>
-            <div style={{ display: 'flex', gap: '15px', paddingLeft: '20px', borderLeft: '1px solid var(--border)' }}>
+            <div className="nav-tools">
               <button onClick={toggleLanguage} style={btnStyle} aria-label={languageLabel} title={languageLabel}><Globe size={20} /><span style={{fontSize: '0.8rem', fontWeight: 'bold'}}>{language.toUpperCase()}</span></button>
               <SoundToggle />
               <QualityPicker />
@@ -145,6 +149,7 @@ export default function Navbar() {
                 {link.name}
               </Link>
             ))}
+            <a href={resume.href} download={resume.filename} onClick={toggleMenu} className="mobile-menu-link">{currentData.nav.resume}</a>
             </div>
 
             <div className="mobile-menu-extras">
@@ -168,8 +173,12 @@ export default function Navbar() {
               <SoundToggle inline />
             </div>
             </div>
-            <QualityPicker inline />
-            <PlayMenu inline onAction={toggleMenu} />
+            {/* Gráficos, Famicom, foto e Pokémon: recolhidos, para o menu ser só o menu */}
+            <details className="mobile-menu-more">
+              <summary><span className="font-jp" lang="ja" aria-hidden="true">遊</span> {currentData.nav.extras}</summary>
+              <QualityPicker inline />
+              <PlayMenu inline onAction={toggleMenu} />
+            </details>
             </div>
             </div>
           </div>

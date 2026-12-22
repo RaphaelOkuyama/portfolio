@@ -29,11 +29,7 @@ export function createJourneyStore() {
     route: 'journey',
     assetsProgress: 0,
     sceneReady: false,
-    // A cena 3D começou a carregar (com placa de vídeo boa, logo depois do carregamento da página)
-    sceneStarted: false,
-    // A home segura a rolagem até a cena ficar pronta (o ensō foi pulado com ela compilando)
-    holdScroll: false,
-    sceneMounted: false,
+    // A abertura segura a montagem da cena até a íris terminar (ver EnsoLoader)
     sceneHold: false,
     // 遊: extras do menu (ver lib/play). Modo Famicom, modo foto e os bichinhos escolhidos
     retro: false,

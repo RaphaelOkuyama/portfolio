@@ -9,6 +9,16 @@ test('o ensō aparece na carga e some revelando o hero', async ({ page }) => {
   await expect(page.locator('.hero-title')).toBeVisible();
 });
 
+test('sem o JavaScript chegar (rede lenta), a cortina sai sozinha e a página rola', async ({ page }) => {
+  await page.route('**/_next/static/**/*.js', () => {});
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(loader(page)).toBeAttached();
+  await expect(loader(page)).toBeHidden({ timeout: 4_000 });
+  await expect(page.locator('.hero-title')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 400));
+  expect(await page.evaluate(() => window.scrollY)).toBe(400);
+});
+
 test('navegação no cliente não mostra o loader de novo', async ({ page }) => {
   await page.goto('/');
   await expect(loader(page)).toHaveCount(0, { timeout: 10_000 });

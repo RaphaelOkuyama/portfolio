@@ -5,7 +5,7 @@ import { gsap } from './gsap';
 // 2) a rota troca por baixo; a página do projeto pega o que ficou solto (takeMorph)
 // 3) numeral e título voam até o lugar deles no hero e o papel se dissolve revelando a página
 const EXPAND = 0.55;
-const LAND = 0.9;
+const LAND = 0.6;
 // Se a página nova nunca reclamar o painel (erro, navegação cancelada), some sozinho
 const ORPHAN_MS = 4000;
 

@@ -1,23 +1,12 @@
 'use client';
 import { useEffect, useRef } from 'react';
 
-// IMACARDIOS é um produto privado (sem prints públicos): no lugar da foto, um traço de ECG a pincel.
-// No rolo da home ele é a "imagem" do painel; na página do projeto o mesmo traço entra pelas clínicas
-// e vira o diagrama do isolamento de dados em duas camadas
+// O traço de ECG a pincel que abre o diagrama da IMACARDIOS: o batimento entra pelas clínicas e
+// atravessa as camadas que isolam os dados
 const BEAT = 'l18 0 q6 -8 12 0 l8 0 l4 6 l6 -46 l6 60 l4 -20 l12 0 q10 -14 20 0 l10 0';
 
 // Três batimentos seguidos, começando em (x, y)
 const ecgPath = (x, y, beats = 3) => `M${x} ${y} ${Array.from({ length: beats }, () => BEAT).join(' ')}`;
-
-export function EcgMark() {
-  return (
-    <svg className="ecg-mark" viewBox="0 0 320 90" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-      <path className="ecg-wash" d={ecgPath(10, 50)} pathLength="1" />
-      <path className="ecg-line" d={ecgPath(10, 50)} pathLength="1" />
-      <circle className="ecg-dot" cx="310" cy="50" r="4" />
-    </svg>
-  );
-}
 
 // Diagrama do caso: uma faixa por clínica desce do batimento, atravessa as duas camadas (a API e
 // o Postgres) sem nunca cruzar com as outras, cada uma com a sua trava em cada camada; CPF e

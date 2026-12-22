@@ -69,8 +69,13 @@ test('Pokémon: dorme no tema da noite e acorda com um carinho', async ({ page }
   await page.keyboard.press('Escape');
   const pet = page.locator('.pets .pet');
   await expect(pet).toHaveAttribute('data-mood', 'sleep', { timeout: 8_000 });
+  // O carinho dura menos que o intervalo de checagem do Playwright: anota dentro da página
+  await pet.evaluate((el) => {
+    window.__moods = [];
+    new MutationObserver(() => window.__moods.push(el.dataset.mood)).observe(el, { attributes: true, attributeFilter: ['data-mood'] });
+  });
   await pet.click();
-  await expect(pet).toHaveAttribute('data-mood', 'love');
+  await expect.poll(() => page.evaluate(() => window.__moods)).toContain('love');
 });
 
 test('Pokémon: evolui nos Projetos e no Contato, salva a forma e não regride', async ({ page }) => {
@@ -138,6 +143,9 @@ test('Pokémon: menu acessível no celular e sprites das três gerações carreg
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openHome(page);
   await page.locator('.mobile-menu-btn').click();
+  // Fechados até alguém pedir
+  await expect(page.locator('.play-pets')).toBeHidden();
+  await page.locator('.mobile-menu-more summary').click();
   for (const [generation, id] of [[1, 'bulbasaur'], [3, 'torchic'], [6, 'froakie']]) {
     await page.locator(`[data-pet-generation="${generation}"]`).click();
     await page.locator(`[data-pet-option="${id}"]`).click();

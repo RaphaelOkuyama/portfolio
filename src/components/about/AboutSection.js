@@ -8,10 +8,11 @@ import { gsap, SplitText, useGSAP } from '../../lib/gsap';
 import Section from '../journey/Section';
 import Ruby from '../Ruby';
 import StationSign from '../journey/StationSign';
+import { useSettings } from '../../context/SettingsContext';
+import { RESUME } from '../../lib/site';
 
 // A pintura do currículo só baixa quando alguém clica para baixar
 const ResumeBrush = dynamic(() => import('./ResumeBrush'), { ssr: false });
-const RESUME = { href: '/curriculo.pdf', filename: 'Raphael_Okuyama_CV.pdf' };
 
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20,6 +21,8 @@ function prefersReducedMotion() {
 // 人 Sobre: a história por trás do nome (奥山 · 芳賀), a foto que desenrola como kakejiku
 // e as duas saídas (currículo e contato)
 export default function AboutSection({ about }) {
+  const { language } = useSettings();
+  const resume = RESUME[language] ?? RESUME.pt;
   const rootRef = useRef(null);
   const textRef = useRef(null);
   const scrollRef = useRef(null);
@@ -98,7 +101,7 @@ export default function AboutSection({ about }) {
     <Section id="about" ref={rootRef} className="about-section">
       <div className="about-grid">
         <div className="about-head">
-          <StationSign id="about" kanji="人" title={about.title} tate="自己紹介" />
+          <StationSign id="about" kanji="人" title={about.title} />
         </div>
         <div className="about-copy">
           <p className="about-lead">{about.lead}</p>
@@ -112,8 +115,8 @@ export default function AboutSection({ about }) {
           <div className="about-actions">
             <div className="about-resume">
               <a
-                href={RESUME.href}
-                download={RESUME.filename}
+                href={resume.href}
+                download={resume.filename}
                 className="btn-fill about-btn"
                 onClick={download}
               >
@@ -156,8 +159,8 @@ export default function AboutSection({ about }) {
       </div>
       {painting ? (
         <ResumeBrush
-          href={RESUME.href}
-          filename={RESUME.filename}
+          href={resume.href}
+          filename={resume.filename}
           labels={{ name: 'Raphael Okuyama', ...about.resumePaint }}
           onDone={endPainting}
         />

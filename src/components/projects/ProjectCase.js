@@ -1,9 +1,9 @@
 'use client';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, ArrowDown, Github, Globe } from 'lucide-react';
-import { gsap, ScrollTrigger, SplitText, useGSAP } from '../../lib/gsap';
+import { ArrowLeft, ArrowRight, ArrowDown, Github, Globe, Play } from 'lucide-react';
+import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap';
 import { useSettings } from '../../context/SettingsContext';
 import { kanjiNumber } from '../../lib/kanji';
 import { EcgDiagram } from './Ecg';
@@ -15,6 +15,7 @@ import { hasInternalHistory } from '../../lib/navigation';
 import { formatSpan } from '../../lib/experience';
 import ProjectCover, { hasCover } from './ProjectCover';
 import { groupStack } from '../../lib/stackGroups';
+import { projectCount } from '../../lib/projects';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -42,7 +43,7 @@ function magnetize(scope) {
   return () => cleanups.forEach((fn) => fn());
 }
 
-// 作 Estudo de caso do projeto: hero editorial sobre a cena, faixa de stack em marquee,
+// 作 Estudo de caso do projeto: título e capa lado a lado sobre a cena, faixa de stack em marquee,
 // seções numeradas e o próximo projeto em destaque no fim do rolo
 export default function ProjectCase({ slug }) {
   const router = useRouter();
@@ -59,6 +60,13 @@ export default function ProjectCase({ slug }) {
   const prev = index > 0 ? projects[index - 1] : null;
   // O último projeto fecha o ciclo voltando ao primeiro
   const next = index >= 0 ? projects[(index + 1) % projects.length] : null;
+
+  // Servidor gratuito que dorme (FIT.AI, no Render): abrir a página do projeto já o acorda, e a
+  // espera corre enquanto a pessoa lê. A resposta não interessa, só o pedido
+  const wake = project?.coldStart ? project.deployLink : null;
+  useEffect(() => {
+    if (wake) fetch(wake, { mode: 'no-cors' }).catch(() => {});
+  }, [wake]);
 
   useGSAP(() => {
     if (!project) return undefined;
@@ -106,36 +114,26 @@ export default function ProjectCase({ slug }) {
       });
     }
 
-    // Entrada do hero: numeral, título letra a letra saindo da máscara, depois o resto
-    // Máscara por palavra com folga (CSS .case-word-mask): sem ela, as pernas (g, p, y) e os
-    // acentos eram cortados rente à caixa da letra
-    const split = morph ? null : SplitText.create('.case-title', { type: 'words,chars', mask: 'words', wordsClass: 'case-word' });
-    const intro = gsap.timeline({ defaults: { ease: 'power4.out' } });
+    // Entrada do hero: tudo assenta junto, em no máximo 600 ms
+    const intro = gsap.timeline({ defaults: { ease: 'power3.out', duration: 0.45 } });
     if (!morph) {
       intro
-        .from('.case-kanji', { opacity: 0, scale: 1.15, duration: 1.4, ease: 'power2.out' }, 0)
-        .from(split.chars, { yPercent: 140, duration: 1, stagger: 0.018 }, 0.2);
+        .from('.case-kanji', { opacity: 0, duration: 0.6 }, 0)
+        .from('.case-title', { opacity: 0, y: 20 }, 0);
     }
     intro
-      .from('.case-eyebrow, .case-back', { opacity: 0, y: 12, duration: 0.6, stagger: 0.08 }, 0.1)
-      .from('.case-lead', { opacity: 0, y: 24, duration: 0.8 }, 0.6)
-      .from('.case-links > *', { opacity: 0, y: 18, duration: 0.6, stagger: 0.08 }, 0.7)
-      .from('.case-meta > div', { opacity: 0, y: 20, duration: 0.6, stagger: 0.07 }, 0.8)
-      .from('.case-meta', { '--rule': 0, duration: 1.2, ease: 'power2.inOut' }, 0.7);
+      .from('.case-eyebrow, .case-back', { opacity: 0 }, 0)
+      .from('.case-lead, .case-origin', { opacity: 0, y: 16 }, 0.05)
+      .from('.case-cover', { opacity: 0, y: 24, duration: 0.5 }, 0.05)
+      .from('.case-links > *, .case-cold', { opacity: 0, y: 12 }, 0.1)
+      .from('.case-meta > div', { opacity: 0, y: 12 }, 0.15)
+      .from('.case-meta', { '--rule': 0 }, 0.15);
 
     // Numeral em parallax: desce mais devagar que a página
     gsap.to('.case-kanji', {
       yPercent: 35, ease: 'none',
       scrollTrigger: { trigger: '.case-hero', start: 'top top', end: 'bottom top', scrub: true },
     });
-
-    // Capa: sobe e assenta quando entra na tela
-    if (rootRef.current.querySelector('.case-cover')) {
-      gsap.from('.case-cover', {
-        opacity: 0, y: 70, scale: 0.97, duration: 1.1, ease: 'power3.out',
-        scrollTrigger: { trigger: '.case-cover', start: 'top 92%' },
-      });
-    }
 
     // Cada seção: título e linha entram ao aparecer
     gsap.utils.toArray('.case-section').forEach((section) => {
@@ -160,7 +158,6 @@ export default function ProjectCase({ slug }) {
     return () => {
       cancelAnimationFrame(landing);
       if (morph) returnMorph(morph);
-      split?.revert();
       cleanups.forEach((fn) => fn());
     };
   }, { scope: rootRef, dependencies: [slug, Boolean(project)], revertOnUpdate: true });
@@ -173,9 +170,10 @@ export default function ProjectCase({ slug }) {
     );
   }
 
-  const position = `${pad(index + 1)} / ${pad(projects.length)}`;
+  const position = `${pad(project.number + 1)} / ${pad(projectCount(projects))}`;
   const [lead, ...paragraphs] = project.longDesc.split('\n').filter(Boolean);
-  const hasGallery = project.images?.length > 0;
+  // Uma imagem só já é a capa
+  const hasGallery = project.images?.length > 1;
   const status = project.deployLink ? labels.statusLive : labels.statusCode;
   // Duas cópias da stack para o marquee dar a volta sem emenda
   const marquee = [...project.stack, ...project.stack];
@@ -188,7 +186,7 @@ export default function ProjectCase({ slug }) {
       <div ref={progressRef} className="case-progress" aria-hidden="true"><span /></div>
 
       <header className="case-hero">
-        <span className="case-kanji font-jp" aria-hidden="true">{kanjiNumber(index)}</span>
+        <span className="case-kanji font-jp" aria-hidden="true">{kanjiNumber(project.number)}</span>
         <div className="case-wrap case-hero-inner">
           <div className="case-topline">
             {/* Voltar pelo histórico só se a página anterior for do site; quem chegou direto vai à lista */}
@@ -204,29 +202,41 @@ export default function ProjectCase({ slug }) {
             </p>
           </div>
 
-          {/* key: o SplitText pica o título em letras fora do React; ao trocar de idioma o h1 é
-              remontado em vez de o React tentar atualizar nós que ele não reconhece mais */}
-          <h1 key={project.title} className="case-title"><KeepHyphenated>{project.title}</KeepHyphenated></h1>
-          <p className="case-lead">{project.shortDesc}</p>
-          {project.origin === 'bootcamp' ? <p className="case-origin">{labels.bootcampLabel} · Full Stack Club</p> : null}
-
-          {(project.deployLink || project.repoLink) && (
-            <div className="case-links">
-              {project.deployLink && (
-                <a href={project.deployLink} target="_blank" rel="noopener noreferrer" className="case-link is-primary magnetic">
-                  <Globe size={18} aria-hidden="true" /> {labels.btnDeploy}
-                </a>
-              )}
-              {project.repoLink && (
-                <a href={project.repoLink} target="_blank" rel="noopener noreferrer" className="case-link magnetic">
-                  <Github size={18} aria-hidden="true" /> {labels.btnCode}
-                </a>
-              )}
-              {project.slug === 'portfolio-okuyama' && (
-                <Link href="/bastidores" className="case-link magnetic">{labels.btnMaking}</Link>
-              )}
+          <div className="case-hero-grid">
+            <div className="case-hero-text">
+              <h1 className="case-title"><KeepHyphenated>{project.title}</KeepHyphenated></h1>
+              <p className="case-lead">{project.shortDesc}</p>
+              {project.origin === 'bootcamp' ? <p className="case-origin">{labels.bootcampLabel} · Full Stack Club</p> : null}
             </div>
-          )}
+
+            {hasCover(project) ? <ProjectCover project={project} labels={labels} /> : null}
+
+            {(project.deployLink || project.repoLink) && (
+              <div className="case-hero-links">
+                <div className="case-links">
+                  {project.deployLink && (
+                    <a href={project.deployLink} target="_blank" rel="noopener noreferrer" className="case-link is-primary magnetic">
+                      <Globe size={18} aria-hidden="true" /> {labels.btnDeploy}
+                    </a>
+                  )}
+                  {project.demoLink && (
+                    <a href={project.demoLink} target="_blank" rel="noopener noreferrer" className="case-link is-primary magnetic">
+                      <Play size={18} aria-hidden="true" /> {labels.btnDemo}
+                    </a>
+                  )}
+                  {project.repoLink && (
+                    <a href={project.repoLink} target="_blank" rel="noopener noreferrer" className="case-link magnetic">
+                      <Github size={18} aria-hidden="true" /> {labels.btnCode}
+                    </a>
+                  )}
+                  {project.slug === 'portfolio-okuyama' && (
+                    <Link href="/bastidores" className="case-link magnetic">{labels.btnMaking}</Link>
+                  )}
+                </div>
+                {project.coldStart ? <p className="case-cold">{labels.coldStart}</p> : null}
+              </div>
+            )}
+          </div>
 
           {/* Ficha: o que fiz, em que contexto e quando (o que o recrutador procura primeiro) */}
           <dl className="case-meta">
@@ -259,14 +269,6 @@ export default function ProjectCase({ slug }) {
           </dl>
         </div>
       </header>
-
-      {hasCover(project) ? (
-        <div className="case-cover-band">
-          <div className="case-wrap">
-            <ProjectCover project={project} labels={labels} />
-          </div>
-        </div>
-      ) : null}
 
       {/* Stack: lista acessível + faixa em movimento só visual */}
       <section className="case-marquee" aria-hidden="true">
@@ -368,7 +370,7 @@ export default function ProjectCase({ slug }) {
                 {labels.nextProject} <ArrowRight size={18} aria-hidden="true" />
               </span>
               <span className="case-next-title"><KeepHyphenated>{next.title}</KeepHyphenated></span>
-              <span className="case-next-kanji font-jp" aria-hidden="true">{kanjiNumber((index + 1) % projects.length)}</span>
+              <span className="case-next-kanji font-jp" aria-hidden="true">{kanjiNumber(next.number)}</span>
             </Link>
           )}
           {prev && (

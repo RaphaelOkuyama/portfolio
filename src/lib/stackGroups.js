@@ -2,9 +2,9 @@
 // movimento é bonita, mas não dá para ler). O que não estiver nas listas cai em "Ferramentas"
 const BACK = [
   'Node.js', 'NestJS', 'Express', 'Fastify', 'Prisma', 'PostgreSQL', 'Sequelize', 'AdminJS', 'JWT', 'Bcrypt',
-  'UUID', 'Better Auth', 'Stripe', 'Google Gemini', 'Swagger', 'Swagger/OpenAPI', 'Zod', 'json-server',
+  'UUID', 'Better Auth', 'FastAPI', 'Python', 'ONNX', 'MCP', 'Redis', 'Stripe', 'Google Gemini', 'Swagger', 'Swagger/OpenAPI', 'Zod', 'json-server',
 ];
-const TOOLS = ['Jest', 'Playwright', 'Supertest', 'Docker', 'Vite', 'Orval', 'Electron'];
+const TOOLS = ['Jest', 'Vitest', 'Playwright', 'Blender', 'Supertest', 'Docker', 'Vite', 'Orval', 'Electron'];
 
 export const STACK_LAYERS = ['front', 'back', 'tools'];
 

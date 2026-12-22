@@ -1,9 +1,8 @@
 import Image from 'next/image';
-import { EcgMark } from '../../components/projects/Ecg';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Github } from 'lucide-react';
 import { resumeData } from '../../data/resume';
-import { buildProjectList, typeCounts, TYPE_ORDER } from '../../lib/projects';
+import { buildProjectList, projectCount, typeCounts, TYPE_ORDER } from '../../lib/projects';
 import { kanjiNumber } from '../../lib/kanji';
 import { SOCIAL } from '../../lib/site';
 import KeepHyphenated from '../../components/KeepHyphenated';
@@ -12,7 +11,7 @@ import ProjectBoard from '../../components/projects/ProjectBoard';
 
 export const metadata = {
   title: 'Projetos',
-  description: 'Projetos de Raphael Okuyama: da plataforma de telecardiologia em produção a landing pages, APIs e apps.',
+  description: 'Projetos de Raphael Okuyama: telecardiologia em produção, detecção de falhas em trens, um RPG jogado com código, sites e APIs.',
 };
 
 const pad = (n) => String(n + 1).padStart(2, '0');
@@ -45,8 +44,6 @@ function Status({ project, labels }) {
 // API ou uma janela com o nome: um cartão sem miniatura ao lado de um com ela ficava com um vão
 function Thumb({ project }) {
   if (!project) return null;
-  // IMACARDIOS é privado: o traço de ECG no lugar do print
-  if (project.slug === 'imacardios') return <span className="pj-thumb is-ecg" aria-hidden="true"><EcgMark /></span>;
   if (!project.images?.length && project.endpoints?.length) {
     return (
       <span className="pj-thumb is-routes" aria-hidden="true">
@@ -84,7 +81,7 @@ function Tags({ stack }) {
   );
 }
 
-function SingleCard({ project, index, labels, featured = false }) {
+function SingleCard({ project, index, labels, featured = false, heading: Heading = 'h2' }) {
   return (
     <article className={featured ? 'pj-card is-featured' : 'pj-card'} data-types={project.type}>
       <span className="pj-kanji font-jp" aria-hidden="true">{kanjiNumber(index)}</span>
@@ -93,13 +90,14 @@ function SingleCard({ project, index, labels, featured = false }) {
         {featured ? <span className="pj-status is-live">{labels.featuredLabel}</span> : <Status project={project} labels={labels} />}
       </p>
       <Thumb project={project} />
-      <h2 className="pj-title">
+      <Heading className="pj-title">
         {/* O ::after deste link cobre o cartão: clicar em qualquer parte abre o projeto */}
         <Link href={`/projects/${project.slug}`} className="pj-stretch">
           <KeepHyphenated>{project.title}</KeepHyphenated>
         </Link>
-      </h2>
-      <p className="pj-desc">{project.shortDesc}</p>
+      </Heading>
+      {/* No destaque os números já aparecem em baixo: aqui, o que o produto faz */}
+      <p className="pj-desc">{featured ? project.longDesc.split('\n')[0] : project.shortDesc}</p>
       {featured && (
         <dl className="pj-stats">
           {labels.featuredStats.map((stat) => (
@@ -112,7 +110,7 @@ function SingleCard({ project, index, labels, featured = false }) {
       )}
       <Tags stack={project.stack} />
       <p className="pj-actions">
-        <span className="pj-more" aria-hidden="true">{labels.btnDetails} <ArrowRight size={16} /></span>
+        <span className="pj-more" aria-hidden="true">{project.caseStudy ? labels.btnDetails : labels.btnMore} <ArrowRight size={16} /></span>
         <ExternalLinks project={project} labels={labels} />
       </p>
     </article>
@@ -120,7 +118,7 @@ function SingleCard({ project, index, labels, featured = false }) {
 }
 
 // Produto em duas partes (ex.: app + API): um cartão, cada parte com a própria página
-function GroupCard({ card, labels }) {
+function GroupCard({ card, labels, heading: Heading = 'h2' }) {
   const group = labels.groups[card.key];
   const first = card.parts[0];
   const stack = [...new Set(card.parts.flatMap((p) => p.project.stack))];
@@ -128,11 +126,11 @@ function GroupCard({ card, labels }) {
     <article className="pj-card is-group" data-types={card.types.join(' ')}>
       <span className="pj-kanji font-jp" aria-hidden="true">{kanjiNumber(first.index)}</span>
       <p className="pj-top">
-        <span className="pj-num">{card.parts.map((p) => pad(p.index)).join(' · ')}</span>
+        <span className="pj-num">{pad(first.index)}</span>
         <span className="pj-status is-pair">{card.parts.map((p) => p.project.part).join(' + ')}</span>
       </p>
       <Thumb project={(card.parts.find((p) => p.project.images?.length) ?? card.parts.find((p) => p.project.endpoints?.length) ?? first).project} />
-      <h2 className="pj-title"><KeepHyphenated>{group.title}</KeepHyphenated></h2>
+      <Heading className="pj-title"><KeepHyphenated>{group.title}</KeepHyphenated></Heading>
       <p className="pj-desc">{group.desc}</p>
       <ul className="pj-parts" aria-label={labels.partsLabel}>
         {card.parts.map(({ project }) => (
@@ -154,12 +152,15 @@ function GroupCard({ card, labels }) {
 function ProjectGrid({ lang }) {
   const { projects, projectsPage: labels } = resumeData[lang];
   const list = buildProjectList(projects);
+  const render = (cards, heading) => cards.map((card) => (card.kind === 'group'
+    ? <GroupCard key={card.key} card={card} labels={labels} heading={heading} />
+    : <SingleCard key={card.key} project={card.project} index={card.index} labels={labels} heading={heading} />));
   return (
     <div data-lang={lang} className="pj-grid">
       {list.featured && <SingleCard {...list.featured} labels={labels} featured />}
-      {list.cards.map((card) => (card.kind === 'group'
-        ? <GroupCard key={card.key} card={card} labels={labels} />
-        : <SingleCard key={card.key} project={card.project} index={card.index} labels={labels} />))}
+      {render(list.cards.filter((c) => !c.study))}
+      <h2 className="pj-studies">{labels.studies}</h2>
+      {render(list.cards.filter((c) => c.study), 'h3')}
     </div>
   );
 }
@@ -174,7 +175,7 @@ export default function ProjectsPage() {
     pt: pt.projectsPage.types[type],
     en: en.projectsPage.types[type],
   }));
-  const total = buildProjectList(pt.projects).cards.length + 1;
+  const total = projectCount(pt.projects);
 
   return (
     <div className="container pj-page">

@@ -96,14 +96,14 @@ const SECTIONS = [
     body: {
       pt: [
         'O primeiro quadro é uma foto da própria cena (o pôster), então o texto e a montanha aparecem antes do JavaScript da cena chegar. A cena 3D entra por cima, no mesmo enquadramento.',
-        'A qualidade gráfica é escolhida pela placa de vídeo e desce um nível se o FPS cair; parada, a cena desenha a 30 quadros por segundo. As peças são montadas em etapas curtas, e as fontes vêm em subconjunto: 196 KB no total, com os kanji das microestações num arquivo à parte.',
-        'Tudo é medido num roteiro próprio, com rede 4G (1,6 Mbps) e processador quatro vezes mais lento: a primeira pintura sai em 1,4 s. Nesse cenário a cena 3D ainda está baixando quando a página já podia ser lida, então a abertura não espera mais por ela: passados 4,5 s sem o código da cena, a íris abre sobre o pôster e a cena entra depois. A página passou a ser liberada em 7,0 s, e não em 9,2 s.',
+        'A qualidade gráfica é escolhida pela placa de vídeo e desce um nível se o FPS cair; parada, a cena desenha a 30 quadros por segundo. As peças são montadas em etapas curtas, e as fontes vêm em subconjunto: 194 KB no total, com os kanji das microestações num arquivo à parte.',
+        'Tudo é medido num roteiro próprio, com rede 4G (1,6 Mbps) e processador quatro vezes mais lento: a primeira pintura sai em 1,1 s. Nesse cenário o JavaScript chega depois de a abertura inteira já poder ter acontecido, então ninguém espera por ele: a cortina de tinta some sozinha e a página pode ser lida e rolada aos 3,1 s, e não aos 7,3 s. Com rede boa a abertura dura 2,3 s, e a cena 3D só monta depois dela, para não travar a animação.',
         'O que não funcionou: adiantar o download da cena. Medi duas vezes e o ganho foi de 0,2 s, porque o gargalo ali é a banda, não a ordem dos pedidos. Saiu do código.',
       ],
       en: [
         'The first frame is a picture of the scene itself (the poster), so the text and the mountain show up before the scene’s JavaScript arrives. The 3D scene fades in on top, with the same framing.',
-        'Graphics quality is picked from the GPU and steps down if the frame rate drops; when idle, the scene draws at 30 frames per second. Pieces are mounted in short steps, and fonts are subset: 196 KB in total, with the micro-season kanji in a separate file.',
-        'Everything is measured with a script of my own, on 4G (1.6 Mbps) and a processor four times slower: first paint lands at 1.4 s. In that scenario the 3D scene is still downloading when the page could already be read, so the opening no longer waits for it: after 4.5 s without the scene code, the iris opens over the poster and the scene comes in later. The page is now released at 7.0 s instead of 9.2 s.',
+        'Graphics quality is picked from the GPU and steps down if the frame rate drops; when idle, the scene draws at 30 frames per second. Pieces are mounted in short steps, and fonts are subset: 194 KB in total, with the micro-season kanji in a separate file.',
+        'Everything is measured with a script of my own, on 4G (1.6 Mbps) and a processor four times slower: first paint lands at 1.1 s. In that scenario the JavaScript arrives after the whole opening could have played, so nobody waits for it: the ink curtain leaves on its own and the page can be read and scrolled at 3.1 s instead of 7.3 s. On a good connection the opening takes 2.3 s, and the 3D scene only mounts after it, so the animation never stutters.',
         'What didn’t work: starting the scene download earlier. I measured it twice and the gain was 0.2 s, because the bottleneck there is bandwidth, not request order. It left the code.',
       ],
     },
@@ -133,11 +133,11 @@ const SECTIONS = [
     body: {
       pt: [
         'Sem placa de vídeo (WebGL por software), a cena vira uma versão leve; sem WebGL, uma montanha pintada em Canvas 2D e SVG. Todo o conteúdo é HTML de verdade, e com movimento reduzido nada se mexe sozinho.',
-        'Vitest cobre a lógica (câmera, estações, qualidade, numerais) com 324 testes, e Playwright percorre o site de ponta a ponta, do loader ao formulário, com 242.',
+        'Vitest cobre a lógica (câmera, estações, qualidade, numerais) com 338 testes, e Playwright percorre o site de ponta a ponta, do loader ao formulário, com 260.',
       ],
       en: [
         'Without a GPU (software WebGL) the scene switches to a light version; without WebGL, a mountain painted in Canvas 2D and SVG. All content is real HTML, and with reduced motion nothing moves on its own.',
-        'Vitest covers the logic (camera, seasons, quality, numerals) with 324 tests, and Playwright walks the site end to end, from the loader to the form, with 242.',
+        'Vitest covers the logic (camera, seasons, quality, numerals) with 338 tests, and Playwright walks the site end to end, from the loader to the form, with 260.',
       ],
     },
   },

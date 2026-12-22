@@ -116,9 +116,8 @@ export default function SceneCanvas() {
   const [backdropGone, setBackdropGone] = useState(false);
   // Sem GPU: a cena pintada assume quando a primeira camada fica pronta, e o SVG sai
   const [paintedReady, setPaintedReady] = useState(false);
-  // Rede lenta: o ensō abriu sobre o pôster sem esperar a cena (ver EnsoLoader). Ela só monta
-  // depois da íris, para a compilação dos shaders não travar a abertura no meio. Uma vez
-  // montada, fica
+  // Na abertura completa a cena só monta depois da íris (ver EnsoLoader), para a compilação dos
+  // shaders não travar a animação. Uma vez montada, fica
   const hold = useJourney((s) => s.sceneHold);
   const mounted = useRef(false);
 
@@ -132,10 +131,11 @@ export default function SceneCanvas() {
       const mode = webglMode();
       const store = journeyStore.getState();
       store.setLite(mode === 'software');
-      journeyStore.setState({ sceneStarted: true });
       // Sem escolha salva: o nível que a placa de vídeo aguenta
       if (mode !== 'none') store.setAutoQuality(autoQuality(gpuRenderer(), { mobile: coarse() }));
       setWebgl(mode !== 'none');
+      // O código da cena já baixa durante a abertura, enquanto ela espera a íris para montar
+      if (mode !== 'none') loadCanvas().catch(() => {});
     }
   }, [start, webgl]);
 

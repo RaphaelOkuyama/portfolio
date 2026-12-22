@@ -79,15 +79,23 @@ test.describe('Certificados: graduação, datas e visualizador', () => {
 });
 
 test.describe('Página de projeto: capa, ficha e o caso', () => {
-  test('o print aparece logo depois do topo, numa janela com o endereço do site', async ({ page }) => {
+  test('o print aparece na primeira tela, numa janela com o endereço do site', async ({ page }) => {
     await open(page, '/projects/saeko-artes');
     const cover = page.locator('.case-cover.is-site');
     await expect(cover).toBeAttached();
     await expect(cover.locator('.case-cover-address')).toHaveText('catalago-amigurumis.vercel.app');
-    // Antes da faixa da stack e das seções
-    const coverTop = await cover.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    const marqueeTop = await page.locator('.case-marquee').evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-    expect(coverTop).toBeLessThan(marqueeTop);
+    // Inteiro na primeira tela, ao lado do título
+    await expect(cover).toBeInViewport({ ratio: 0.98 });
+    const title = await page.getByRole('heading', { level: 1 }).boundingBox();
+    expect((await cover.boundingBox()).x).toBeGreaterThan(title.x + title.width);
+  });
+
+  test('FIT.AI: avisa que o servidor gratuito dorme e já o acorda', async ({ page }) => {
+    const wake = page.waitForRequest((r) => r.url().startsWith('https://gestao-de-treino-frontend.onrender.com'));
+    await page.route('https://gestao-de-treino-frontend.onrender.com/**', (route) => route.fulfill({ status: 200, body: '' }));
+    await open(page, '/projects/fit-ai-frontend');
+    await wake;
+    await expect(page.locator('.case-cold')).toContainText('cerca de 30 segundos');
   });
 
   test('a ficha mostra papel, contexto, período e status', async ({ page }) => {
@@ -96,7 +104,7 @@ test.describe('Página de projeto: capa, ficha e o caso', () => {
     await expect(meta.locator('dt')).toHaveText(['Papel', 'Contexto', 'Período', 'Status', 'Role para ler']);
     await expect(meta.locator('dd').first()).toHaveText('Full-stack, em dupla');
     await expect(meta).toContainText('Mai 2026 – atual');
-    await expect(page.locator('.case-cover.is-ecg')).toBeAttached();
+    await expect(page.locator('.case-cover.is-site video')).toBeAttached();
   });
 
   test('o caso da Saeko: desafio, decisões e resultado', async ({ page }) => {
@@ -136,18 +144,19 @@ test.describe('Projetos: lista, stack e galeria', () => {
   test('a lista começa pelo trabalho real; cartões sem print mostram as rotas ou uma janela', async ({ page }) => {
     await open(page, '/projects');
     const titles = page.locator('.pj-grid[data-lang="pt"] .pj-title');
-    await expect(titles.nth(1)).toContainText('Saeko');
-    await expect(titles.nth(2)).toContainText('ARCA');
-    await expect(titles.nth(3)).toContainText('GLOW LASER');
+    await expect(titles.nth(1)).toContainText('PredictIQ');
+    await expect(titles.nth(2)).toContainText('Dungeon.exe');
+    await expect(titles.nth(3)).toContainText('Saeko');
     const lead = page.locator('.pj-grid[data-lang="pt"] .pj-card', { hasText: 'API Lead Magnet' });
     await expect(lead.locator('.pj-thumb.is-routes .pj-route').first()).toContainText('/api/leads');
     const player = page.locator('.pj-grid[data-lang="pt"] .pj-card', { hasText: 'Music Player Desktop' });
     await expect(player.locator('.pj-thumb.is-plain')).toContainText('Electron');
   });
 
-  test('o filtro dos certificados conta as linhas da lista', async ({ page }) => {
+  test('os filtros dos certificados somam o total do resumo, com os módulos da trilha', async ({ page }) => {
     await open(page, '/certificates');
-    await expect(page.getByRole('button', { name: /Fundamentos/ })).toContainText('3');
+    await expect(page.getByRole('button', { name: /^Todos/ })).toContainText('22');
+    await expect(page.getByRole('button', { name: /Fundamentos/ })).toContainText('8');
     await expect(page.locator('.cert-board > [data-lang="pt"] .cert-group[data-area="base"] .cert-list > .cert-item')).toHaveCount(3);
   });
 

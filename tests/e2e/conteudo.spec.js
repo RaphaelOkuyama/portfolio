@@ -22,7 +22,6 @@ test('cada seção tem o seu 丁石 a caminho do 奥の院', async ({ page }) =>
   await expect(page.locator('[data-station="projects"] .choishi-mark')).toHaveText('二丁');
   await expect(page.locator('[data-station="experience"] .choishi-mark')).toHaveText('一丁');
   await expect(page.locator('[data-station="contato"] .choishi-mark')).toHaveText('奥の院');
-  await expect(page.locator('[data-station="about"] .choishi-left')).toHaveText('Faltam quatro chō para o santuário');
   // O marco é desenhado (gorintō sobre o pilar), sempre do mesmo tamanho, com o número dentro do pilar
   const sizes = await page.locator('.choishi').evaluateAll((stones) => stones.map((stone) => {
     const box = stone.getBoundingClientRect();
@@ -43,9 +42,8 @@ test('o rolo numera em daiji, em sequência, e mostra o que existe de cada proje
   await page.goto('/');
   await toProjects(page);
   await expect(page.locator('.emaki-number')).toHaveText(['壱', '弐', '参', '肆', '伍', '陸', '全']);
-  await expect(page.locator('[data-project="imacardios"] .emaki-media.is-ecg svg')).toHaveCount(1);
+  for (const slug of ['imacardios', 'predictiq', 'dungeon-exe']) await expect(page.locator(`[data-project="${slug}"] .emaki-shot`)).toHaveCount(1);
   await expect(page.locator('[data-project="saeko-artes"] .emaki-media.is-products .emaki-shot')).toHaveCount(3);
-  await expect(page.locator('[data-project="arca-construtora"] .emaki-shot')).toHaveCount(1);
   await expect(page.locator('[data-project="fit-ai-frontend"] .emaki-media.is-phones .emaki-shot')).toHaveCount(3);
   await expect(page.locator('[data-project="fit-ai-frontend"] .emaki-origin')).toHaveText('Bootcamp');
   // Este portfólio: o print do próprio site (gerado com Playwright)
@@ -84,7 +82,7 @@ test('os prints do GitHub aparecem na galeria e nos cartões de /projects', asyn
   await expect(page.locator('.project-gallery img').first()).toHaveAttribute('alt', 'Landing page da ARCA, tela 1');
   await page.goto('/projects');
   await expect(page.locator('.pj-card', { hasText: 'GLOW LASER' }).first().locator('.pj-thumb img')).toHaveCount(1);
-  await expect(page.locator('.pj-card.is-featured .pj-thumb.is-ecg').first()).toBeAttached();
+  await expect(page.locator('.pj-card.is-featured .pj-thumb img').first()).toBeAttached();
 });
 
 test('bastidores: a página do making-of, ligada no rodapé, com os créditos', async ({ page }) => {

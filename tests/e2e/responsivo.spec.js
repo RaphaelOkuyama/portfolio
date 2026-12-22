@@ -36,15 +36,11 @@ test.describe('Bordas livres no laptop', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a barra social não cobre os cartões dos certificados nem o estudo de caso', async ({ page }) => {
-    await open(page, '/certificates');
-    const social = await box(page.locator('.social-sidebar'));
-    const group = await box(page.locator('.cert-board > [data-lang="pt"] .cert-group').first());
-    expect(group.right).toBeLessThanOrEqual(social.left - 12);
-
-    await open(page, '/projects/imacardios');
-    const meta = await box(page.locator('.case-meta'));
-    expect(meta.right).toBeLessThanOrEqual((await box(page.locator('.social-sidebar'))).left - 12);
+  test('a barra social fica só na home', async ({ page }) => {
+    for (const path of ['/certificates', '/projects/imacardios']) {
+      await open(page, path);
+      await expect(page.locator('.social-sidebar')).toHaveCount(0);
+    }
   });
 
   test('trilho e barra social somem sobre o rolo do emakimono e no rodapé, e voltam depois', async ({ page }) => {
@@ -53,7 +49,9 @@ test.describe('Bordas livres no laptop', () => {
     const social = page.locator('.social-sidebar');
     await expect(rail).toBeVisible();
     await expect(social).toBeVisible();
-    // Rolo fixo na tela: os painéis passam por onde ficam o trilho e a barra
+    // Rolo fixo na tela: os painéis passam por onde ficam o trilho e a barra. Espera a seção hidratar:
+    // o espaço do rolo fixado empurra o resto da página
+    await expect(page.locator('#projects .pin-spacer')).toBeAttached();
     await scrollToSection(page, 'projects', 700);
     await expect(rail).toHaveAttribute('data-covered', '');
     await expect(rail).toBeHidden();
@@ -101,7 +99,7 @@ test.describe('Selo da seção na navbar (sem o trilho)', () => {
   });
 
   test.describe('tablet', () => {
-    test.use({ viewport: { width: 1024, height: 768 } });
+    test.use({ viewport: { width: 1090, height: 768 } });
 
     test('com espaço, o kanji vem com o nome da seção', async ({ page }) => {
       await open(page, '/');
@@ -150,6 +148,7 @@ test.describe('Celular deitado (844×390)', () => {
     const menu = page.locator('[data-mobile-menu]');
     const language = menu.getByRole('button', { name: 'Mudar idioma para inglês' });
     await expect(language).toBeVisible();
+    await menu.locator('.mobile-menu-more summary').click();
     for (const control of [language, menu.getByRole('button', { name: 'Alternar dia/noite' }), menu.getByRole('radiogroup', { name: /Gráficos/ })]) {
       expect((await box(control)).bottom).toBeLessThanOrEqual(390);
     }
@@ -176,21 +175,21 @@ test.describe('Celular estreito (320px)', () => {
 });
 
 test.describe('Navbar entre celular e desktop', () => {
-  test('em 820px o menu fica no leque, sem espremer os links contra o nome', async ({ page }) => {
-    await page.setViewportSize({ width: 820, height: 1000 });
+  test('em 940px o menu fica no leque, sem espremer os links contra o nome', async ({ page }) => {
+    await page.setViewportSize({ width: 940, height: 1000 });
     await open(page, '/certificates');
     await expect(page.locator('.mobile-menu-btn')).toBeVisible();
     await expect(page.locator('.desktop-menu')).toBeHidden();
   });
 
-  test('em 900px os links aparecem com folga do nome', async ({ page }) => {
-    await page.setViewportSize({ width: 900, height: 800 });
+  test('em 960px os links aparecem com folga do nome', async ({ page }) => {
+    await page.setViewportSize({ width: 960, height: 800 });
     await open(page, '/certificates');
     const brand = await box(page.locator('.nav-brand'));
     const firstLink = await box(page.locator('.desktop-menu a').first());
     expect(firstLink.left - brand.right).toBeGreaterThan(40);
     // Nada passa da borda da tela
     const menu = await box(page.locator('.desktop-menu'));
-    expect(menu.right).toBeLessThanOrEqual(900);
+    expect(menu.right).toBeLessThanOrEqual(960);
   });
 });

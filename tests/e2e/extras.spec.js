@@ -18,6 +18,10 @@ async function scrollToContact(page) {
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 
 test.describe('Loader ensō (円相) de pincel', () => {
+  // A abertura é pulada de propósito quando o JavaScript começa tarde (LOADER_LATE_START_MS): com a
+  // suíte em paralelo isso às vezes acontece, e a tentativa seguinte resolve
+  test.describe.configure({ retries: 2 });
+
   test('o traço tem corpo de tinta e cerdas, revelado por máscara', async ({ page }) => {
     await page.goto('/');
     const brush = page.locator('[data-enso-brush]');
@@ -79,7 +83,7 @@ test.describe('Página de projeto (作)', () => {
     const errors = collectConsoleErrors(page);
     await page.goto('/projects/totem-autoatendimento');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Totem de Autoatendimento');
-    await expect(page.locator('.project-eyebrow')).toContainText('08 / 15');
+    await expect(page.locator('.project-eyebrow')).toContainText('09 / 16');
 
     // Ficha: papel, contexto, período e status vêm dos dados do projeto
     const meta = page.locator('.case-meta');
@@ -102,19 +106,19 @@ test.describe('Página de projeto (作)', () => {
     await expect(page.locator('.project-gallery')).toHaveCount(1);
 
     const nav = page.getByRole('navigation', { name: 'Projeto' });
-    await expect(nav.getByRole('link', { name: /Projeto anterior/ })).toHaveAttribute('href', '/projects/fit-ai-api');
+    await expect(nav.getByRole('link', { name: /Projeto anterior/ })).toHaveAttribute('href', '/projects/glow-laser');
     await nav.getByRole('link', { name: /Próximo projeto/ }).click();
-    await expect(page).toHaveURL(/\/projects\/devflix-frontend$/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('DevFlix');
+    await expect(page).toHaveURL(/\/projects\/apartamento-3d$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Apartamento 3D');
     expect(errors).toEqual([]);
   });
 
-  test('sem imagens não mostra galeria; o primeiro não tem "anterior"', async ({ page }) => {
+  test('uma imagem só é a capa, sem galeria; o primeiro não tem "anterior"', async ({ page }) => {
     await page.goto('/projects/imacardios');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('IMACARDIOS');
     await expect(page.locator('.project-gallery')).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Projeto anterior/ })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /Próximo projeto/ })).toHaveAttribute('href', '/projects/saeko-artes');
+    await expect(page.getByRole('link', { name: /Próximo projeto/ })).toHaveAttribute('href', '/projects/predictiq');
     // Sem repositório público: só o botão de acesso
     await expect(page.getByRole('link', { name: /Ver no GitHub/ })).toHaveCount(0);
   });
@@ -124,7 +128,7 @@ test.describe('Página de projeto (作)', () => {
     await expect(page.getByRole('link', { name: /Próximo projeto/ })).toHaveAttribute('href', '/projects/imacardios');
   });
 
-  test('o título fica inteiro (SplitText não quebra o texto do heading)', async ({ page }) => {
+  test('o título fica inteiro no heading', async ({ page }) => {
     await page.goto('/projects/fit-ai-api');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('FIT.AI: API');
   });

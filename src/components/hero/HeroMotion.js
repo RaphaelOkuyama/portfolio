@@ -12,7 +12,7 @@ export default function HeroMotion({ children }) {
   const loaderDone = useJourney((s) => s.loaderDone);
 
   // O nome fica visível desde o HTML do servidor (é o LCP): o fade do ensō já o revela.
-  // Quando o loader termina, entra a seta de scroll e o nome japonês cicla katakana → hiragana → katakana.
+  // Quando o loader termina, entra a seta de scroll e o nome japonês troca uma vez: katakana → hiragana → katakana.
   useGSAP((context) => {
     if (!loaderDone) {
       gsap.set('.hero-scroll', { autoAlpha: 0 });
@@ -26,12 +26,12 @@ export default function HeroMotion({ children }) {
     const arrow = gsap.to('.hero-scroll-arrow', { keyframes: { y: [0, 10, 0], easeEach: 'sine.inOut' }, duration: 2, repeat: -1 });
 
     // ScrambleText e ScrollTrigger chegam sob demanda (fora do JS do carregamento, ver gsapCore):
-    // o ciclo do nome só começa depois de alguns segundos mesmo
+    // a troca do nome só começa depois de alguns segundos mesmo
     let cancelled = false;
     import('../../lib/gsap').then(({ ScrollTrigger }) => {
       if (cancelled) return;
       context.add(() => {
-        const cycle = gsap.timeline({ repeat: -1, delay: NAME_HOLD_SECONDS });
+        const cycle = gsap.timeline({ delay: NAME_HOLD_SECONDS });
         buildNameSequence(profile).forEach((text) => {
           cycle
             .to('.hero-name-jp', {
@@ -41,7 +41,7 @@ export default function HeroMotion({ children }) {
             .to({}, { duration: NAME_HOLD_SECONDS });
         });
 
-        // Os dois laços infinitos só rodam com o hero na tela (fora dela recalculavam estilo à toa)
+        // A seta e a troca do nome só rodam com o hero na tela (fora dela recalculavam estilo à toa)
         ScrollTrigger.create({
           trigger: heroRef.current,
           start: 'top bottom',
